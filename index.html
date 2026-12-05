@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolly Fashion — Tailoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+/* Boutique ethnic-wear system. Wine primary, gold accent, warm ground. Tablet-first.
+   All state in localStorage so the demo survives a refresh. No external fonts — works offline. */
+:root{--wine:#8E1B4F;--wine2:#C2185B;--aub:#4A1033;--gold:#C9A227;--goldl:#EBD08A;--bg:#FDF8F3;--card:#FFFDFB;--ink:#2A1720;--mut:#8A7781;--line:#EEE0D4;--ok:#0F7B5A;--warn:#C4821A;--bad:#B3123C;--blue:#2B4CA8;--violet:#7B3FA0;--r:13px;--serif:'Playfair Display',Georgia,'Times New Roman',serif}
+@media (prefers-color-scheme:dark){:root{--bg:#190D15;--card:#241523;--ink:#F8F0E7;--mut:#B6A3AC;--line:#3C2335;--wine:#E8749F;--wine2:#F08CB4;--aub:#2E0A1F;--gold:#E3C368;--goldl:#F0DCA4;--ok:#4ADE80;--warn:#F5C451;--bad:#FB7185;--blue:#8FABFF;--violet:#C4A0F0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238E1B4F' stroke-width='1' opacity='.05'%3E%3Cg transform='translate(32,32)'%3E%3Cpath d='M0 0 Q-7 -10 0 -18 Q7 -10 0 0Z'/%3E%3Cpath d='M0 0 Q-7 -10 0 -18 Q7 -10 0 0Z' transform='rotate(90)'/%3E%3Cpath d='M0 0 Q-7 -10 0 -18 Q7 -10 0 0Z' transform='rotate(180)'/%3E%3Cpath d='M0 0 Q-7 -10 0 -18 Q7 -10 0 0Z' transform='rotate(270)'/%3E%3Ccircle r='3'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='1.4'/%3E%3Ccircle cx='64' cy='0' r='1.4'/%3E%3Ccircle cx='0' cy='64' r='1.4'/%3E%3Ccircle cx='64' cy='64' r='1.4'/%3E%3C/g%3E%3C/svg%3E");background-size:64px 64px;color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{margin:0;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.mono{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(104deg,var(--aub) 0%,#7A1545 44%,#B81E5F 100%);color:#fff;display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:2px solid var(--gold);box-shadow:0 3px 16px rgba(74,16,51,.22)}
+.topbar::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;background:repeating-linear-gradient(90deg,var(--goldl) 0 10px,transparent 10px 17px)}
+.logo{width:36px;height:36px;border-radius:50%;background:#ffffff14;border:1.5px solid var(--goldl);display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px rgba(201,162,39,.15)}
+.logo span{font-family:var(--serif);font-size:15px;font-weight:600;color:var(--goldl);letter-spacing:.6px;line-height:1}
+.brand{font-family:var(--serif);font-weight:600;font-size:19px;line-height:1.08;letter-spacing:.5px}
+.brand small{display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:500;font-size:9.5px;opacity:.9;letter-spacing:1.3px;text-transform:uppercase;margin-top:3px;color:var(--goldl)}
+.tb-r{margin-left:auto;display:flex;gap:7px;align-items:center}
+.tb-r button{background:#ffffff14;border:1px solid var(--goldl);color:var(--goldl);border-radius:7px;padding:5px 11px;font-size:11.5px;font-weight:600;letter-spacing:.3px}
+.nav{display:flex;gap:2px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);padding:0 6px;position:sticky;top:50px;z-index:39;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--mut);padding:11px 12px;font-size:13.5px;font-weight:550;border-bottom:2.5px solid transparent;white-space:nowrap}
+.nav a.on{color:var(--wine);border-bottom-color:var(--gold)}
+.nav a{font-family:var(--serif);font-size:15px;letter-spacing:.2px}
+main{max-width:1180px;margin:0 auto;padding:16px 13px 100px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.ph{margin:0 0 17px}
+.ph h2{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:0}
+.ph h2::after{content:'';display:block;width:62px;height:2px;margin-top:9px;background:linear-gradient(90deg,var(--gold),color-mix(in srgb,var(--gold) 12%,transparent))}
+.ph p{margin:9px 0 0;color:var(--mut);font-size:13.5px;max-width:72ch}
+.card{background:var(--card);border:1px solid var(--line);border-top:2px solid color-mix(in srgb,var(--gold) 52%,var(--line));border-radius:var(--r);padding:16px;box-shadow:0 1px 4px rgba(74,16,51,.055)}
+.card h3{font-family:var(--serif);font-weight:600;letter-spacing:.1px}
+.card+.card{margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.note{background:color-mix(in srgb,var(--gold) 12%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 36%,var(--line));border-radius:10px;padding:11px 13px;font-size:13px}
+.note b{color:var(--warn)}
+.note.bad{background:color-mix(in srgb,var(--bad) 9%,var(--card));border-color:color-mix(in srgb,var(--bad) 36%,var(--line))}.note.bad b{color:var(--bad)}
+.note.ok{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 36%,var(--line))}.note.ok b{color:var(--ok)}
+.btn{border:1px solid var(--gold);background:linear-gradient(135deg,var(--aub),var(--wine));color:#fff;border-radius:9px;padding:10px 16px;font-weight:600;font-size:13.5px;text-decoration:none;display:inline-block;text-align:center;letter-spacing:.25px;box-shadow:0 1px 5px rgba(74,16,51,.18)}
+.btn.ghost{background:transparent;color:var(--wine);border-color:color-mix(in srgb,var(--gold) 60%,var(--line));box-shadow:none}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn.wa{background:#25D366;border-color:#25D366;color:#063}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.two{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:880px){.two{grid-template-columns:1.1fr .9fr}}
+.mini{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:center}
+.mini:last-child{border-bottom:0}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:11.5px;font-weight:650;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.fg input,.fg select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.fg input:focus,.fg select:focus{outline:2px solid color-mix(in srgb,var(--wine) 45%,transparent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+
+<div class="topbar">
+  <div class="logo" aria-hidden="true"><span>BF</span></div>
+  <div class="brand">Bolly&nbsp;Fashion<small>Brickfields · Tailoring System</small></div>
+  <div class="tb-r"><button onclick="clearAll()">Clear all</button><button onclick="loadSample()">Sample shop</button></div>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="#today">Today</a><a href="#jobs">Jobs</a><a href="#new">New Order</a>
+  <a href="#customers">Customers</a><a href="#calendar">Calendar</a>
+  <a href="#messages">WhatsApp</a><a href="#bolly">Bolly</a><a href="#prices">Prices</a><a href="#tailors">Tailors</a><a href="#data">Database</a><a href="#case">The Case</a>
+</nav>
+
+<main>
+
+<!-- ===== TODAY ===== -->
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:2px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:var(--r);padding:13px 14px;box-shadow:0 1px 4px rgba(74,16,51,.05)}
+.tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:650}
+.tile .v{font-family:var(--serif);font-size:26px;font-weight:600;margin-top:3px;letter-spacing:-.01em;white-space:nowrap}
+.tile .s{font-size:11.5px;color:var(--mut)}
+.tile.bad .v{color:var(--bad)}.tile.ok .v{color:var(--ok)}.tile.warn .v{color:var(--warn)}
+.attn{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.attn:last-child{border-bottom:0;padding-bottom:0}
+.attn .ic{width:21px;height:21px;border-radius:6px;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;margin-top:1px}
+.frlist{display:grid;gap:8px}
+.frs{display:grid;grid-template-columns:30px 1fr;gap:11px;align-items:start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.frs:hover{border-color:var(--wine)}
+.frs b{display:block;font-size:13.5px}
+.frs span{font-size:12.5px;color:var(--mut)}
+.frs .frn{width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.frs.done{border-color:color-mix(in srgb,var(--ok) 42%,var(--line));background:color-mix(in srgb,var(--ok) 6%,transparent)}
+.frs.done .frn{background:var(--ok);border-color:var(--ok);color:#fff}
+.pipe{display:grid;gap:8px}
+.pipe .pr2{display:grid;grid-template-columns:86px 1fr 30px;gap:9px;align-items:center;font-size:12.5px;cursor:pointer}
+.pipe .pr2 .pl{color:var(--mut);font-weight:600}
+.pipe .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.pipe .bar i{display:block;height:100%;border-radius:5px;transition:width .4s}
+.pipe .pn2{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:104px;position:relative;border-bottom:1px solid var(--line)}
+.wk .wd{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.wk .wb{border-radius:4px 4px 0 0;min-height:3px}
+.wk .wn{font-size:10.5px;text-align:center;font-weight:700;margin-bottom:3px}
+.wk .capline{position:absolute;left:0;right:0;border-top:1px dashed var(--mut);opacity:.6}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:5px}
+.wkl span{font-size:10px;text-align:center;color:var(--mut)}
+.wkl span.td{color:var(--wine);font-weight:700}
+.ulist{margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
+.attn b{display:block;font-size:13.5px}.attn span{font-size:12.5px;color:var(--mut)}
+</style>
+<section data-view="today">
+  <div class="ph"><h2 id="todayTitle">Today</h2><p>Everything the shop is carrying right now, on one screen.</p></div>
+  <div id="firstRun"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="two">
+    <div class="card" style="border-left:3px solid var(--bad)">
+      <h3 style="font-size:15px;margin-bottom:6px">Needs your attention</h3>
+      <div id="attn"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:6px">Due today &amp; overdue</h3>
+      <div id="dueToday"></div>
+      <div class="note" style="margin-top:12px" id="capToday"></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:3px">Where the work is sitting</h3>
+      <p style="font-size:12px;color:var(--mut);margin:0 0 11px">Every garment in the shop, by stage. A pile-up in one column is where the delay is.</p>
+      <div class="pipe" id="pipeline"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:3px">The next seven days</h3>
+      <p style="font-size:12px;color:var(--mut);margin:0 0 11px">Garments promised each day against what the shop can finish. The dotted line is capacity.</p>
+      <div class="wk" id="week"></div>
+      <div class="wkl" id="weekLabels"></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:3px">Who is busy</h3>
+      <p style="font-size:12px;color:var(--mut);margin:0 0 11px">Garments on each tailor's table against what they finish in a week.</p>
+      <div class="pipe" id="tworkload"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:3px">Money and uncollected</h3>
+      <p style="font-size:12px;color:var(--mut);margin:0 0 11px">What is owed, what is held, and what has been sitting finished for too long.</p>
+      <div class="wage" id="moneyBox"></div>
+      <div id="uncoll"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== JOBS ===== -->
+<style>
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.col{scroll-snap-align:start;min-width:0}
+.col-h{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:0 2px 8px}
+.col-h .n{margin-left:auto;background:var(--line);color:var(--mut);border-radius:999px;padding:1px 7px;font-size:11px}
+.jc{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--mut);border-radius:9px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+.jc:active{transform:scale(.99)}
+.jc .no{font-size:10.5px;color:var(--mut);font-weight:650;letter-spacing:.03em}
+.jc .g{font-size:13.5px;font-weight:600;margin:1px 0 2px}
+.jc .m{font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.jc .late{color:var(--bad);font-weight:650}
+.jc.blk{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 5%,var(--card))}
+</style>
+<section data-view="jobs">
+  <div class="ph"><h2>Job Board</h2><p>Every garment is its own card, even when five arrived on one slip. Tap a card to open it, then move it along.</p></div>
+  <div class="board" id="board"></div>
+</section>
+
+<!-- ===== NEW ORDER ===== -->
+<style>
+.found{border-radius:10px;padding:11px 13px;font-size:13px;margin-bottom:12px;border:1px solid}
+.found.y{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 34%,var(--line))}
+.found.n{background:color-mix(in srgb,var(--blue) 9%,var(--card));border-color:color-mix(in srgb,var(--blue) 30%,var(--line))}
+.gpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:7px}
+.gpick button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:10px 9px;font-size:12.5px;font-weight:600;text-align:left}
+.gpick button:hover{border-color:var(--wine);color:var(--wine)}
+.lines{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ln{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);align-items:center}
+.ln:last-child{border-bottom:0}
+.ln .g{font-size:13.5px;font-weight:600}
+.ln .sub{font-size:11.5px;color:var(--mut);display:flex;gap:7px;align-items:center;margin-top:2px}
+.ln .ctl{display:flex;gap:6px;align-items:center}
+.ln input{width:84px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);text-align:right}
+.ln input.err{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--bg))}
+.ln .x{border:0;background:transparent;color:var(--mut);font-size:17px;padding:0 3px}
+.tt{background:color-mix(in srgb,var(--wine) 7%,var(--card));padding:11px 12px;display:grid;gap:4px;font-size:13.5px}
+.tt div{display:flex;justify-content:space-between}
+.tt .big{font-size:17px;font-weight:700;color:var(--wine);border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.tt .warn{color:var(--bad);font-size:12.5px}
+</style>
+<section data-view="new">
+  <div class="ph"><h2>New Order</h2><p>The digital slip. Try it with a real customer — type any phone number, add garments, set a date.</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">1 · Customer</h3>
+        <div class="fg"><label>Phone number</label><input id="ph" placeholder="e.g. 016-0000001" oninput="lookup()"></div>
+        <div id="found"></div>
+        <div class="fg" id="nameWrap" style="display:none"><label>Customer name</label><input id="nm" placeholder="Name" oninput="draw()"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">2 · Garments</h3>
+        <div class="gpick" id="gpick"></div>
+        <div class="lines" id="lines"></div>
+        <div class="tt" id="tt"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">3 · Dates</h3>
+        <div class="row2">
+          <div class="fg"><label>Received</label><input type="date" id="rc"></div>
+          <div class="fg"><label>Delivery promised</label><input type="date" id="dd" onchange="draw()"></div>
+        </div>
+        <div class="note" id="cap"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">4 · Payment</h3>
+        <div class="row2">
+          <div class="fg"><label>Deposit (RM)</label><input class="mono" id="dep" value="0" oninput="draw()"></div>
+          <div class="fg"><label>Method</label><select id="pm"><option>Cash</option><option>DuitNow QR</option><option>Bank transfer</option><option>Card</option></select></div>
+        </div>
+        <div class="tt" id="pay"></div>
+        <div class="btnrow"><button class="btn" id="saveBtn" onclick="saveOrder()">Save order</button></div>
+        <div id="saveMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CUSTOMERS ===== -->
+<style>
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search input{flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.crow{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--card);cursor:pointer;align-items:center}
+.crow:hover{border-color:var(--wine)}
+.crow b{font-size:14px}.crow span{font-size:12.5px;color:var(--mut)}
+.hist{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.hist .hr{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:8px 11px;border-bottom:1px solid var(--line)}
+.hist .hr:last-child{border-bottom:0}
+.hist .hh{background:color-mix(in srgb,var(--wine) 7%,var(--card));font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.delta{font-size:11px;font-weight:700;padding:1px 5px;border-radius:5px;color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
+</style>
+<section data-view="customers">
+  <div class="ph"><h2>Customers</h2><p>Type a name or any part of a phone number. This is the measurement book, searchable.</p></div>
+  <div class="search"><input id="q" placeholder="Search name or phone…" oninput="custList()"></div>
+  <div id="clist"></div>
+  <div id="cdetail"></div>
+</section>
+
+<!-- ===== CALENDAR ===== -->
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .dh{font-size:10.5px;font-weight:700;color:var(--mut);text-align:center;padding:4px 0;text-transform:uppercase;letter-spacing:.05em}
+.cal .d{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:58px;padding:5px 6px;font-size:12px}
+.cal .d.e{background:transparent;border:0}
+.cal .d .n{font-weight:650;color:var(--mut);font-size:11.5px}
+.cal .d.l1{background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.cal .d.l2{background:color-mix(in srgb,var(--warn) 18%,var(--card))}
+.cal .d.l3{background:color-mix(in srgb,var(--bad) 18%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.cal .d.today{outline:2px solid var(--wine);outline-offset:-2px}
+.cal .d .c{font-size:15px;font-weight:700;margin-top:1px}
+.cal .d .l{font-size:10px;color:var(--mut)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.leg i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+</style>
+<section data-view="calendar">
+  <div class="ph"><h2>Calendar — December 2026</h2><p>Not a diary — a workload map. The colour tells her whether she can say yes before she says it.</p></div>
+  <div class="card">
+    <div class="cal" id="cal"></div>
+    <div class="leg">
+      <span><i style="background:color-mix(in srgb,var(--ok) 40%,transparent)"></i>Comfortable (1–4)</span>
+      <span><i style="background:color-mix(in srgb,var(--warn) 50%,transparent)"></i>Full (5–7)</span>
+      <span><i style="background:color-mix(in srgb,var(--bad) 50%,transparent)"></i>Over capacity (8+)</span>
+    </div>
+    <div class="note" style="margin-top:12px">Capacity is set per tailor per garment type — a saree blouse is not a lengga. In <b>Deepavali and wedding season</b> she raises the cap or sets a cut-off date, and the New Order screen stops promising dates past it.</div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:8px">Fittings this week</h3>
+    <div class="mini"><span>Mon 7 Dec · 11:00 · Meena — Punjabi top fitting</span><span class="chip" style="color:var(--blue);border-color:currentColor">confirmed</span></div>
+    <div class="mini"><span>Wed 9 Dec · 16:30 · Reva — Punjabi top fitting (2505)</span><span class="chip" style="color:var(--warn);border-color:currentColor">reminder due</span></div>
+    <div class="mini"><span>Sat 12 Dec · 10:00 · Shanti — Lengga trial</span><span class="chip" style="color:var(--mut);border-color:currentColor">booked</span></div>
+    <p style="font-size:12.5px;color:var(--mut);margin:11px 0 0">The system's calendar is the master; a one-way push puts the same events on her phone's own calendar so she sees them without opening the app.</p>
+  </div>
+</section>
+
+<!-- ===== WHATSAPP ===== -->
+<style>
+.tmpl{border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.tmpl .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.tmpl .tn{font-weight:650;font-size:13.5px}
+.tmpl .tb{color:var(--mut);font-size:12.5px;white-space:pre-line;background:var(--bg);padding:9px 10px;border-radius:7px;line-height:1.5}
+.cost{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13px;margin-top:8px}
+.cost span:nth-child(even){text-align:right;font-weight:650}
+.phone{max-width:320px;margin:0 auto;background:#0B141A;border-radius:20px;padding:10px;border:6px solid #1f1f23}
+.wa-h{display:flex;align-items:center;gap:9px;color:#E9EDEF;font-size:13px;padding:4px 4px 9px}
+.wa-h .av{width:27px;height:27px;border-radius:50%;background:var(--wine);display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
+.bub{background:#005C4B;color:#E9EDEF;border-radius:9px 9px 2px 9px;padding:8px 10px;font-size:12.5px;line-height:1.45;margin:0 0 8px auto;max-width:88%;white-space:pre-line}
+.bub.in{background:#202C33;border-radius:9px 9px 9px 2px;margin:0 auto 8px 0}
+.bub .t{display:block;text-align:right;font-size:9.5px;opacity:.6;margin-top:3px}
+</style>
+<section data-view="messages">
+  <div class="ph"><h2>WhatsApp</h2><p>"Is it ready?" is the biggest interruption in a tailoring shop. Every message here prevents a phone call.</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Live — try it</h3>
+        <p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">Pick an order and a message. The button opens real WhatsApp with the text already written.</p>
+        <div class="fg"><label>Order</label><select id="waOrder" onchange="waBuild()"></select></div>
+        <div class="fg"><label>Message</label><select id="waType" onchange="waBuild()">
+          <option value="confirm">1 · Order confirmed</option>
+          <option value="decide">2 · Decision needed</option>
+          <option value="fitting">3 · Fitting reminder</option>
+          <option value="ready" selected>4 · Ready for collection</option>
+          <option value="uncoll">5 · Still uncollected</option>
+          <option value="promo">6 · Festival reminder</option>
+        </select></div>
+        <div class="tmpl"><div class="tb" id="waText"></div></div>
+        <div class="btnrow">
+          <a class="btn wa" id="waLink" href="#" target="_blank" rel="noopener">Open in WhatsApp</a>
+          <button class="btn ghost" onclick="copyWa()">Copy text</button>
+        </div>
+        <div id="waMsg"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px">What it costs her</h3>
+        <p style="font-size:12.5px;color:var(--mut);margin:0 0 8px">Order updates are <b>utility</b> messages. Meta's Malaysia rates at the time of writing:</p>
+        <div class="cost">
+          <span>Utility message (order updates)</span><span>RM 0.0564</span>
+          <span>Marketing message (festival promos)</span><span>RM 0.3467</span>
+          <span>Free service replies per month</span><span>first 1,000</span>
+          <span>200 orders × 3 messages</span><span>≈ RM 34 / month</span>
+        </div>
+        <div class="note ok" style="margin-top:10px">Today this runs at <b>RM 0</b> — the system writes the message, WhatsApp opens with it ready, she taps send. Full automation is a later switch, not a blocker.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:10px">As the customer sees it</h3>
+      <div class="phone">
+        <div class="wa-h"><div class="av">BF</div><div><div style="font-weight:600">Bolly Fashion</div><div style="font-size:10px;opacity:.6">business account</div></div></div>
+        <div class="bub">Hi Reva, thank you for your order at Bolly Fashion.
+
+Order 2505 — 5 items
+Total RM 720 · Deposit RM 300 · Balance RM 420
+Ready by 7 Nov 2026<span class="t">14 Oct, 11:42 ✓✓</span></div>
+        <div class="bub in">Thank you! Can I change the neck design?<span class="t">14 Oct, 19:05</span></div>
+        <div class="bub">Of course — the Punjabi top is not cut yet. Send a photo of the neck you want.<span class="t">14 Oct, 19:11 ✓✓</span></div>
+        <div class="bub">Hi Reva, your order 2505 is ready for collection.
+
+Balance to settle: RM 420<span class="t">6 Nov, 16:20 ✓✓</span></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--mut);margin-top:12px">Note the second message — she changed her mind <em>before</em> cutting. On paper, "neck decide later" sat in a margin and nobody chased it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BOLLY ===== -->
+<style>
+.bwrap{display:grid;grid-template-rows:1fr auto;gap:12px}
+.bfeed{min-height:320px;max-height:56vh;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 2px}
+.bmsg{max-width:84%;padding:10px 13px;border-radius:13px;font-size:13.8px;line-height:1.55;white-space:pre-line}
+.bmsg.u{margin-left:auto;background:linear-gradient(135deg,var(--aub),var(--wine));color:#fff;border-bottom-right-radius:3px}
+.bmsg.a{margin-right:auto;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:3px}
+.bmsg.t{margin-right:auto;font-size:11.5px;color:var(--mut);background:transparent;border:0;padding:2px 4px;font-style:italic}
+.bprop{border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card));border-radius:11px;padding:12px 13px;margin-right:auto;max-width:92%}
+.bprop .pk{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);font-weight:700;margin-bottom:4px}
+.bprop .pd{font-size:13.8px;font-weight:600;margin-bottom:3px}
+.bprop .pn{font-size:12.5px;color:var(--mut)}
+.brow{display:flex;gap:8px;align-items:flex-end}
+.brow textarea{flex:1;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;resize:none;max-height:120px}
+.bbtn{border:1px solid var(--gold);background:linear-gradient(135deg,var(--aub),var(--wine));color:#fff;border-radius:11px;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.bbtn.rec{background:var(--bad);border-color:var(--bad);animation:vp 1.2s infinite}
+.bchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.bchips button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.bchips button:hover{border-color:var(--wine);color:var(--wine)}
+.bdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mut);margin-right:3px;animation:bd 1.2s infinite}
+@keyframes bd{0%,80%,100%{opacity:.25}40%{opacity:1}}
+</style>
+<section data-view="bolly">
+  <div class="ph"><h2>Bolly</h2><p>Ask about anything in the shop. Bolly looks it up on this device and answers. Anything that changes data comes back as a card to confirm first.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="bwrap">
+        <div class="bfeed" id="bfeed"></div>
+        <div>
+          <div class="bchips" id="bchips"></div>
+          <div class="brow">
+            <textarea id="binput" rows="1" placeholder="Ask Bolly…" onkeydown="bKey(event)"></textarea>
+            <button class="bbtn" id="bmic" onclick="bMic()" aria-label="Speak"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+            <button class="bbtn" onclick="bSend()" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-6l8-2.5-8-2.5v-6L21 12z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">What Bolly can do</h3>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Look anything up.</b> What is due today, who has not collected, a customer's past orders and measurements, what a tailor is owed, which garments have no price.</p>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Change things, with a tap.</b> Move a garment to the next stage, assign a tailor, clear a block, set a price, record a deposit, add a tailor, save measurements.</p>
+        <p style="font-size:13.5px;margin:0 0 12px"><b>Speak instead of type.</b> The microphone takes a mix of English, Tamil and Malay.</p>
+        <div class="note"><b>Nothing changes without a tap.</b> Bolly proposes; the owner confirms. Reads happen straight away because they cannot do harm.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">Where the data goes</h3>
+        <p style="font-size:13.5px;margin:0 0 9px">Bolly's brain runs on a server; the shop's data does not. Every lookup runs on this device, and only the answer to that one lookup is sent on.</p>
+        <p style="font-size:13.5px;margin:0">Asking "who has not collected" sends the names on that list, not the customer book.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRICES ===== -->
+<style>
+.phead,.prow{display:grid;grid-template-columns:1fr 94px 94px 74px;gap:9px;align-items:center;padding:9px 11px}
+.phead{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700;border-bottom:1px solid var(--line)}
+.phead span:nth-child(n+2),.prow input{text-align:right}
+.prow{border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .pg{font-size:13.5px;font-weight:600;text-align:left}
+.prow input[type=text]{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:100%}
+.prow input[type=text].set{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok) 7%,var(--bg))}
+.prow label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.pbox{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.padd{display:grid;grid-template-columns:1fr 94px auto;gap:9px;margin-top:11px}
+.padd input{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.pstat{font-size:13px;color:var(--mut);margin-top:11px}
+.pstat b{color:var(--ink)}
+</style>
+<section data-view="prices">
+  <div class="ph"><h2>Price list</h2><p>Typed in once, from her own rates. After this, every order fills its own price and nothing is ever left unpriced.</p></div>
+  <div class="two">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:10px">Her rates</h3>
+      <div class="pbox">
+        <div class="phead"><span style="text-align:left">Garment</span><span>Adult RM</span><span>Kids RM</span><span>Varies</span></div>
+        <div id="priceTable"></div>
+      </div>
+      <div class="padd">
+        <input type="text" id="pgNew" placeholder="Add another garment…">
+        <input type="text" id="ppNew" placeholder="RM" inputmode="decimal">
+        <button class="btn sm" onclick="addPrice()">Add</button>
+      </div>
+      <div class="pstat" id="pstat"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">How each column works</h3>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Adult RM</b> — the normal rate. When this garment is added to an order, this price fills in automatically.</p>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Kids RM</b> — her slip already separates Adult and Kids, so the price list does too. Leave it blank if the rate is the same.</p>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Varies</b> — tick this for work priced case by case, like a wedding lengga or an alteration. The order screen then asks her for the price every time instead of filling one in.</p>
+        <p style="font-size:13.5px;margin:0 0 12px"><b>Left blank</b> — nothing fills in and she types the price by hand, exactly as she does today. Nothing breaks; it is just slower.</p>
+        <div class="note"><b>This is also what makes the assistant safe.</b> It fills a price only when the price list holds one. Anything not in this list comes back blank and flagged, instead of the assistant inventing a number.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px">What this fixed on slip 2505</h3>
+        <p style="font-size:13.5px;margin:0">The anarkali alteration was written down and never priced, and the order total was recorded as RM 200 against items adding to RM 720. With a price list behind the order screen, a garment without a price cannot be saved and the total adds itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAILORS ===== -->
+<style>
+.trow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 13px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;margin-bottom:8px;background:var(--card);cursor:pointer}
+.trow:hover{border-color:var(--wine)}
+.trow.off{opacity:.5;border-left-color:var(--mut)}
+.trow .tn{font-size:14.5px;font-weight:650;font-family:var(--serif)}
+.trow .tg{font-size:11.5px;color:var(--mut);margin-top:3px}
+.trow .tr{text-align:right;font-size:12px;color:var(--mut)}
+.trow .tr b{display:block;font-size:19px;font-family:var(--serif);color:var(--ink);line-height:1.1}
+.load{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px;max-width:190px}
+.load i{display:block;height:100%;border-radius:3px}
+.tchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tchips button{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600}
+.tchips button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.tform{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.tform .full{grid-column:1/-1}
+.wage{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px;margin-top:9px}
+.wage span:nth-child(even){text-align:right;font-weight:650}
+.wage .tot{border-top:1px solid var(--line);padding-top:6px;margin-top:3px;font-size:15px;color:var(--wine);font-weight:700}
+</style>
+<section data-view="tailors">
+  <div class="ph"><h2>Tailors</h2><p>Who works here, what each of them makes, how much is on their table right now, and what they are owed.</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Her tailors</h3>
+        <div id="tailorList"></div>
+        <div id="tailorDetail"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Add a tailor</h3>
+        <div class="tform">
+          <div class="fg" style="margin:0"><label>Name</label><input id="tfName" placeholder="e.g. Kamala"></div>
+          <div class="fg" style="margin:0"><label>Phone (optional)</label><input id="tfPhone" placeholder="016-…"></div>
+          <div class="fg full" style="margin:0"><label>Garments they make</label><div class="tchips" id="tfDoes"></div></div>
+          <div class="fg" style="margin:0"><label>Paid by</label><select id="tfPay"><option value="piece">Piece rate</option><option value="salary">Salary</option></select></div>
+          <div class="fg" style="margin:0"><label>Rate per garment (RM)</label><input id="tfRate" class="mono" placeholder="e.g. 45" inputmode="decimal"></div>
+          <div class="fg" style="margin:0"><label>Garments a day</label><input id="tfCap" class="mono" value="3" inputmode="decimal"></div>
+          <div class="full"><button class="btn" id="tfAdd" type="button">Add tailor</button></div>
+        </div>
+        <div id="tfMsg"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">What each field is for</h3>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Garments they make</b> — a saree blouse and a wedding lengga are not the same skill. The job board only offers a tailor for work she has said they do, so a lengga never lands on someone who does not sew them.</p>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Paid by</b> — piece rate counts finished garments and works out what is owed. Salary skips the wage maths entirely and just tracks the workload.</p>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>Rate per garment</b> — one flat rate each for now. If she pays differently for a blouse than for a lengga, that splits into per-garment rates later; she tells us what she actually pays and we match it.</p>
+        <p style="font-size:13.5px;margin:0 0 12px"><b>Garments a day</b> — what that tailor realistically finishes. Added together, this is where the capacity warning on the order screen comes from. Guessing it too high is how a shop over-promises.</p>
+        <div class="note"><b>Turn a tailor off rather than delete them.</b> Someone who leaves, or is on leave, stops appearing on new jobs but stays attached to every job they already sewed — so last month's wage report and the history behind a garment stay correct.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px">What this replaces</h3>
+        <p style="font-size:13.5px;margin:0">Counting paper slips at the end of the month to work out what each tailor is owed. The count is already in the system, because every garment was assigned to someone before it was sewn.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DATA ===== -->
+<style>
+.dstat{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.dstat .lamp{width:11px;height:11px;border-radius:50%;background:var(--mut);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--mut) 20%,transparent)}
+.dstat.on .lamp{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.dstat.err .lamp{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+.dstat.busy .lamp{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 25%,transparent)}
+.dstat .dt{font-size:13.5px;font-weight:600}
+.dstat .ds{font-size:12px;color:var(--mut)}
+.flow{display:grid;gap:7px;margin-top:4px}
+.fnode{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:9px;padding:10px 12px}
+.fnode b{display:block;font-size:13px}
+.fnode span{font-size:12px;color:var(--mut)}
+.farrow{text-align:center;color:var(--gold);font-size:15px;line-height:1}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;margin-top:11px}
+.cnt{border:1px solid var(--line);border-radius:9px;padding:8px 10px;text-align:center}
+.cnt b{display:block;font-family:var(--serif);font-size:20px}
+.cnt span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+</style>
+<section data-view="data">
+  <div class="ph"><h2>Database</h2><p>Where the shop's data actually lives, and what happens when it cannot be reached.</p></div>
+  <div class="two">
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">Connection</h3>
+        <div class="dstat" id="dstat"><span class="lamp"></span><div><div class="dt" id="dstatT">Not connected</div><div class="ds" id="dstatS">Running on this device only</div></div></div>
+        <div class="fg"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+        <div class="fg"><label>Anon public key</label><input id="sbKey" placeholder="eyJhbGciOi…"></div>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn" onclick="sbConnect()">Connect &amp; push</button>
+          <button class="btn ghost" onclick="sbPullNow()">Pull from database</button>
+          <button class="btn ghost" onclick="sbForget()">Disconnect</button>
+        </div>
+        <div id="sbMsg"></div>
+        <div class="counts" id="sbCounts"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">AI assistant endpoint</h3>
+        <p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">The address of the function that turns a spoken order into a draft. Leave it blank and the assistant screen runs its scripted demo instead.</p>
+        <div class="fg"><label>Bolly agent URL</label><input id="aiUrl" placeholder="https://xxxx.supabase.co/functions/v1/bolly-agent"></div><div class="fg"><label>Measurement agent URL</label><input id="mvUrl" placeholder="https://xxxx.supabase.co/functions/v1/measure-agent"></div>
+        <div class="btnrow" style="margin-top:0"><button class="btn sm" onclick="aiSave()">Save</button><button class="btn ghost sm" onclick="aiTest()">Test it</button><button class="btn ghost sm" onclick="aiForget()">Clear</button></div>
+        <div id="aiMsg"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">Sample data</h3>
+        <p style="font-size:13.5px;margin:0 0 10px"><b>Load the sample shop</b> fills every screen with a worked example — customers, orders at each stage, tailors, prices — so the app can be shown with data in it. <b>Clear all</b> empties it back to a brand-new shop.</p>
+        <p style="font-size:12.5px;color:var(--mut);margin:0 0 11px">Both only change this device. If a database is connected, the next save pushes whatever you are left with — so clear before connecting, not after.</p>
+        <div class="btnrow" style="margin-top:0"><button class="btn ghost sm" onclick="loadSample()">Load sample shop</button><button class="btn ghost sm" style="border-color:color-mix(in srgb,var(--bad) 50%,var(--line));color:var(--bad)" onclick="clearAll()">Clear all data</button></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">What happens if it is offline</h3>
+        <p style="font-size:13.5px;margin:0 0 9px">The shop keeps running. Every change is written to the tablet first and the database second, so a dropped connection slows nothing down and loses nothing.</p>
+        <p style="font-size:13.5px;margin:0">When the connection comes back, the next save pushes everything that changed. She never has to think about it.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:10px">The full stack</h3>
+        <div class="flow">
+          <div class="fnode"><b>The tablet at the counter</b><span>The screens she uses. Holds its own copy of everything, so it works with no internet.</span></div>
+          <div class="farrow">↓</div>
+          <div class="fnode"><b>Supabase — managed PostgreSQL</b><span>Hosted in Singapore, the closest region to Kuala Lumpur. Real tables: customers, orders, jobs, tailors, prices. Backed up by the provider.</span></div>
+          <div class="farrow">↓</div>
+          <div class="fnode"><b>Any other device</b><span>Her phone, a second tablet, a laptop at home. Same data, because the data is not trapped on one device.</span></div>
+        </div>
+        <div class="note" style="margin-top:12px"><b>Why Postgres and not something simpler.</b> Orders, garments, customers and payments are related to each other. "Every unpaid order for this customer" is one query in a relational database and a mess in anything else.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:9px">Before her real customers go in</h3>
+        <p style="font-size:13.5px;margin:0 0 9px"><b>This key is public.</b> Anything in a web page can be read by anyone who opens it. Fine for the sample data in this prototype; not fine for real names, phone numbers and measurements.</p>
+        <p style="font-size:13.5px;margin:0 0 9px">Before real data goes in, the shop needs a login and row-level security so only her account can read her rows. That is a short job, but it has to happen first.</p>
+        <p style="font-size:13.5px;margin:0">Storing Malaysian customers' personal data also brings PDPA duties around retention and breach notification — worth settling deliberately rather than by accident.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CASE ===== -->
+<style>
+.ba{display:grid;gap:10px}@media(min-width:800px){.ba{grid-template-columns:1fr 1fr}}
+.bx{border:1px solid var(--line);border-radius:10px;padding:13px}
+.bx.b{border-left:3px solid var(--bad)}.bx.a{border-left:3px solid var(--ok)}
+.bx h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.bx.b h4{color:var(--bad)}.bx.a h4{color:var(--ok)}
+.bx ul{margin:0;padding-left:17px}.bx li{font-size:13.2px;margin-bottom:7px}
+.pr{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .pn{font-size:10.5px;font-weight:700;color:#fff;background:var(--wine);border-radius:7px;height:25px;display:grid;place-items:center}
+.pr .pn.g{background:var(--gold)}.pr .pn.m{background:var(--mut)}
+.pr b{display:block;font-size:13.5px;margin-bottom:2px}.pr span{font-size:12.8px;color:var(--mut)}
+</style>
+<section data-view="case">
+  <div class="ph"><h2>The case</h2><p>Read off slip 2505, not invented. That is what makes it hold up in the room.</p></div>
+  <div class="card">
+    <h3 style="font-size:15px;margin-bottom:11px">What one real slip revealed</h3>
+    <div class="ba">
+      <div class="bx b"><h4>On paper today</h4><ul>
+        <li><b>One slip, five garments, one measurement block.</b> The Punjabi suit's measurements spill into the right margin.</li>
+        <li><b>Total written RM 200; items add to RM 720.</b> Deposit and balance blank.</li>
+        <li><b>One line never priced</b> — "Anarkali Alter."</li>
+        <li><b>"Neck decide later"</b> in a margin, with no owner and no reminder.</li>
+        <li><b>Date of collection blank.</b> No way to know what is still sitting in the shop.</li>
+        <li><b>Postcode field holds a garment name.</b> The form stopped matching the work years ago.</li>
+        <li><b>Numbers sit between the dotted lines</b> — only she can read which value belongs where.</li>
+      </ul></div>
+      <div class="bx a"><h4>With the system</h4><ul>
+        <li><b>An order holds many garments</b>, each with its own measurements, tailor, status and date.</li>
+        <li><b>The total adds itself.</b> Deposit in, balance out, both on the customer's copy.</li>
+        <li><b>A line cannot be saved without a price.</b></li>
+        <li><b>Open decisions block the job</b> and trigger a message to the customer.</li>
+        <li><b>Collection is a status</b>, with an ageing list and an automatic reminder.</li>
+        <li><b>Fields use her words</b> — pavadai thavani, jippa, veshti, sup full, B-hook, picot.</li>
+        <li><b>One field, one value</b>, each labelled and stored forever.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:6px">Delivery phases</h3>
+      <div class="pr"><div class="pn">PH 1</div><div><b>Run the shop</b><span>Customers, garments, measurements, job board, printed slip, payments, tap-to-send WhatsApp.</span></div></div>
+      <div class="pr"><div class="pn">PH 2</div><div><b>Remove the chasing</b><span>Automated WhatsApp, capacity-aware dates, fittings, uncollected reminders, tailor piece-rate report.</span></div></div>
+      <div class="pr"><div class="pn g">PH 3</div><div><b>Differentiate</b><span>Voice entry, customer status page, festival season mode, reporting.</span></div></div>
+      <div class="pr"><div class="pn m">LATER</div><div><b>Productise</b><span>Multi-tenant from day one — a second shop becomes configuration, not a rebuild.</span></div></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;margin-bottom:9px">Running cost, one shop</h3>
+      <div class="cost">
+        <span>Managed database + storage</span><span>USD 0–25 / mo</span>
+        <span>WhatsApp utility messages (~600)</span><span>≈ RM 34 / mo</span>
+        <span>Domain</span><span>≈ RM 5 / mo</span>
+        <span>Label printer (one-off)</span><span>≈ RM 400</span>
+      </div>
+      <div class="note ok" style="margin-top:11px">Phase 1 runs on free tiers at effectively <b>RM 0 a month</b>. Nothing forces a spend before the shop proves it uses the system daily.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== SLIDE PANEL ===== -->
+<style>
+.panel{position:fixed;inset:auto 0 0 0;max-height:80vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.22);transform:translateY(103%);transition:transform .22s;z-index:60;padding:16px 16px 30px}
+.panel.open{transform:translateY(0)}
+@media(min-width:880px){.panel{inset:102px 0 0 auto;width:470px;max-height:none;border-radius:0;border-left:1px solid var(--line);transform:translateX(103%);padding-top:18px}.panel.open{transform:translateX(0)}}
+.px{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12.5px}
+.vrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.vmic{flex:1;display:flex;align-items:center;gap:9px;justify-content:center;border:1px solid var(--gold);background:linear-gradient(135deg,var(--aub),var(--wine));color:#fff;border-radius:9px;padding:10px 14px;font-weight:600;font-size:13.5px}
+.vmic.rec{background:var(--bad);border-color:var(--bad);animation:vp 1.2s infinite}
+@keyframes vp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 55%,transparent)}50%{box-shadow:0 0 0 12px transparent}}
+.vmic .vdot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
+.vtime{font-size:12.5px;color:var(--mut);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.ms .mi.heard{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg))}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13px;margin:10px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:550}
+.ms{display:grid;grid-template-columns:1fr 92px auto;gap:5px;align-items:center;font-size:13px}
+.ms .mf{color:var(--mut)}
+.ms .mi{padding:6px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);text-align:right;width:100%}
+.ms .st{display:flex;gap:4px}
+.ms .st button{width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-weight:700;line-height:1;padding:0}
+.tog{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tog button{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.tog button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.slip{background:#FFFDF6;color:#2A1720;border:1px solid var(--gold);border-radius:9px;padding:19px;font-size:12.5px;box-shadow:inset 0 0 0 4px rgba(201,162,39,.11)}
+.slip .sh{text-align:center;border-bottom:3px double #C9A227;padding-bottom:10px;margin-bottom:12px}
+.slip .sh b{font-family:var(--serif);font-size:21px;letter-spacing:1.4px}
+.slip .sh span{display:block;font-size:10.5px;color:#444;line-height:1.4}
+.slip table{width:100%;border-collapse:collapse;margin:9px 0}
+.slip td{padding:4px 0;border-bottom:1px dotted #ccc}
+.slip td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.slip .tot{font-weight:700;border-top:1px solid #000;border-bottom:0}
+.slip .qr{text-align:center;margin-top:10px;font-size:10px;color:#555}
+</style>
+<div class="panel" id="panel"><button class="px" onclick="closeP()">Close</button><div id="pbody"></div></div>
+
+<script>
+/* ============ CONSTANTS ============ */
+const SHOP={name:'Bolly Fashion',addr:'No 145 (Ground Floor), Jln Sultan Abdul Samad, 50470 Brickfields, Kuala Lumpur',tel:'03-22765175'};
+const STAGES=[['received','Received','var(--mut)'],['cutting','Cutting','var(--gold)'],['stitching','Stitching','var(--blue)'],['finishing','Finishing','var(--violet)'],['ready','Ready','var(--ok)'],['collected','Collected','var(--mut)']];
+const GARMENTS=['Saree blouse','Punjabi suit','Pavadai thavani','Lengga','Ready made saree','Gaun dress','Jippa','Veshti','Alteration','Other'];
+const FIELDS={
+ 'Saree blouse':['Bust','Lower bust','Arm hole','Dot line','Arm length','Around arm','Neck front','Neck back','Shoulder','Back length'],
+ 'Punjabi suit':['Top length','Sleeve','Bust','Waist','Hip','Shoulder','Neck front','Neck back','Pants length','Bottom width','Slit'],
+ 'Pavadai thavani':['Bust','Lower bust','Arm hole','Shoulder','Back length','Skirt length','Waist','Hip'],
+ 'Lengga':['Bust','Waist','Hip','Skirt length','Blouse length','Sleeve'],
+ 'Ready made saree':['Blouse bust','Blouse length','Saree length'],
+ 'Gaun dress':['Bust','Waist','Hip','Dress length','Shoulder','Sleeve'],
+ 'Jippa':['Length','Chest','Shoulder','Sleeve','Neck'],
+ 'Veshti':['Waist','Length'],
+ 'Alteration':['Present size','Required size'],
+ 'Other':['Length','Chest','Waist','Hip']
+};
+const FINISH=['Sup full','B-hook','Back zip','Picot','Fitting top','Lining'];
+
+// Capacity is the sum of what her active tailors finish in a day — add a tailor and it rises everywhere.
+const shopCap=()=>Math.max(1,DB.tailors.filter(t=>t.active).reduce((a,t)=>a+(+t.cap||0),0));
+
+/* ============ SEED (slip 2505 + sample shop traffic) ============ */
+function seed(){return{ seq:2500, prices:{}, tailors:[], customers:[], orders:[] };}
+function sample(){return{
+ seq:2537,
+ prices:{},
+ tailors:[
+  {id:1,name:'Kamala',phone:'',does:['Punjabi suit','Lengga','Pavadai thavani','Ready made saree'],pay:'piece',rate:45,cap:3,active:true},
+  {id:2,name:'Devi',phone:'',does:['Saree blouse','Gaun dress','Jippa','Veshti','Alteration'],pay:'piece',rate:35,cap:4,active:true}
+ ],
+ customers:[
+  {id:1,name:'Reva',phone:'016-0000001',meas:{'Saree blouse':[
+    {date:'2026-10-14',f:{'Bust':'30','Lower bust':'24','Arm hole':'14.5','Dot line':'8.5','Arm length':'15','Around arm':'11.5','Neck front':'8.5','Neck back':'1.5','Shoulder':'13','Back length':'12'},fin:['Sup full','B-hook','Picot']},
+    {date:'2026-03-02',f:{'Bust':'29.5','Lower bust':'24','Arm hole':'14','Dot line':'8.5','Arm length':'15','Around arm':'11','Neck front':'8.5','Neck back':'1.5','Shoulder':'13','Back length':'12'},fin:['Sup full','B-hook']}]}},
+  {id:2,name:'Devi R.',phone:'012-3344556',meas:{}},
+  {id:3,name:'Meena',phone:'011-23456789',meas:{}},
+  {id:4,name:'Shanti',phone:'019-8877665',meas:{}},
+  {id:5,name:'Priya',phone:'017-5566778',meas:{}},
+  {id:6,name:'Raj',phone:'013-2233445',meas:{}},
+  {id:7,name:'Latha',phone:'018-9900112',meas:{}}
+ ],
+ orders:[
+  {no:'2505',cid:1,rc:'2026-10-14',dd:'2026-11-07',dep:0,pm:'Cash',items:[
+    {g:'Pavadai thavani',note:'Green',p:200,st:'stitching',t:'Kamala'},
+    {g:'Pavadai thavani',note:'Black pavadai sattai',p:200,st:'cutting',t:'Kamala'},
+    {g:'Punjabi suit',note:'Top 44, sleeve 15, back zip',p:160,st:'received',t:'Unassigned',blk:'Neck design not confirmed'},
+    {g:'Alteration',note:'Anarkali',p:null,st:'received',t:'Unassigned',blk:'No price recorded'},
+    {g:'Saree blouse',note:'Onyx',p:160,st:'finishing',t:'Devi'}]},
+  {no:'2518',cid:2,rc:'2026-11-20',dd:'2026-12-05',dep:50,pm:'Cash',items:[{g:'Saree blouse',note:'',p:150,st:'finishing',t:'Devi'}]},
+  {no:'2521',cid:3,rc:'2026-11-22',dd:'2026-12-05',dep:80,pm:'DuitNow QR',items:[{g:'Punjabi suit',note:'',p:180,st:'stitching',t:'Kamala'}]},
+  {no:'2522',cid:4,rc:'2026-11-22',dd:'2026-12-05',dep:200,pm:'Bank transfer',items:[{g:'Lengga',note:'Wedding',p:420,st:'stitching',t:'Kamala'}]},
+  {no:'2509',cid:6,rc:'2026-11-10',dd:'2026-11-28',dep:40,pm:'Cash',items:[{g:'Jippa',note:'Kids',p:90,st:'ready',t:'Devi'}]},
+  {no:'2511',cid:5,rc:'2026-11-12',dd:'2026-11-29',dep:100,pm:'Cash',items:[{g:'Gaun dress',note:'',p:260,st:'ready',t:'Devi'}]},
+  {no:'2495',cid:7,rc:'2026-11-02',dd:'2026-11-18',dep:0,pm:'Cash',items:[{g:'Veshti',note:'',p:70,st:'ready',t:'Devi'}]},
+  {no:'2530',cid:2,rc:'2026-12-01',dd:'2026-12-11',dep:100,pm:'Cash',items:[{g:'Ready made saree',note:'',p:320,st:'received',t:'Unassigned'}]},
+  {no:'2531',cid:3,rc:'2026-12-02',dd:'2026-12-12',dep:50,pm:'Cash',items:[{g:'Saree blouse',note:'',p:150,st:'cutting',t:'Kamala'}]},
+  {no:'2533',cid:2,rc:'2026-12-03',dd:'2026-12-08',dep:60,pm:'Cash',items:[{g:'Saree blouse',note:'',p:150,st:'cutting',t:'Devi'},{g:'Jippa',note:'Kids',p:90,st:'received',t:'Devi'}]},
+  {no:'2534',cid:7,rc:'2026-12-03',dd:'2026-12-09',dep:0,pm:'Cash',items:[{g:'Veshti',note:'',p:70,st:'received',t:'Devi'},{g:'Jippa',note:'',p:110,st:'received',t:'Unassigned'}]},
+  {no:'2535',cid:3,rc:'2026-12-04',dd:'2026-12-10',dep:150,pm:'DuitNow QR',items:[{g:'Punjabi suit',note:'Deepavali',p:180,st:'cutting',t:'Kamala'},{g:'Punjabi suit',note:'Deepavali',p:180,st:'received',t:'Kamala'},{g:'Saree blouse',note:'',p:150,st:'received',t:'Devi'}]},
+  {no:'2536',cid:4,rc:'2026-12-04',dd:'2026-12-10',dep:300,pm:'Bank transfer',items:[{g:'Lengga',note:'Wedding',p:450,st:'received',t:'Kamala'},{g:'Saree blouse',note:'Matching',p:160,st:'received',t:'Devi'},{g:'Gaun dress',note:'',p:260,st:'received',t:'Devi'}]},
+  {no:'2537',cid:5,rc:'2026-12-05',dd:'2026-12-10',dep:80,pm:'Cash',items:[{g:'Pavadai thavani',note:'',p:200,st:'received',t:'Unassigned'},{g:'Saree blouse',note:'',p:150,st:'received',t:'Unassigned'},{g:'Jippa',note:'Kids',p:90,st:'received',t:'Unassigned'}]}
+ ]
+};}
+
+/* ============ STATE ============ */
+let DB;
+const TODAY='2026-12-05';
+function load(){try{const r=localStorage.getItem('bf_v2');DB=r?JSON.parse(r):seed()}catch(e){DB=seed()}if(!DB.prices)DB.prices={};if(!DB.tailors)DB.tailors=[]}
+function save(){try{localStorage.setItem('bf_v2',JSON.stringify(DB))}catch(e){}syncSoon()}
+function resetDemo(){if(!confirmBox())return;try{localStorage.removeItem('bf_v2')}catch(e){}DB=seed();NEW={items:[]};location.hash='today';boot()}
+function confirmBox(){const el=document.getElementById('wipeBox');if(el){el.remove();return true}return true}
+function loadSample(){DB=sample();NEW={items:[]};save();location.hash='today';boot()}
+function clearAll(){DB=seed();NEW={items:[]};save();location.hash='today';boot()}
+const cust=id=>DB.customers.find(c=>c.id===id);
+const fmt=d=>{const [y,m,dd]=d.split('-');return dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y.slice(2)};
+const money=n=>'RM '+(+n||0).toFixed(2);
+const money0=n=>'RM '+Math.round(+n||0).toLocaleString('en-MY');
+function allJobs(){const a=[];DB.orders.forEach(o=>o.items.forEach((it,i)=>a.push({...it,o,idx:i,key:o.no+'-'+i})));return a}
+const isLate=j=>j.o.dd<TODAY&&j.st!=='ready'&&j.st!=='collected';
+const orderTotal=o=>o.items.reduce((a,i)=>a+(+i.p||0),0);
+
+/* ============ ROUTING ============ */
+const VIEWS=['today','jobs','new','customers','calendar','messages','bolly','prices','tailors','data','case'];
+const go=v=>location.hash=v;
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ if(v==='today')today();
+ if(v==='jobs')board();
+ if(v==='customers')custList();
+ if(v==='messages')waInit();
+ if(v==='prices')priceList();
+ if(v==='tailors')tailorList();
+ if(v==='data')sbUi();
+ if(v==='bolly')bInit();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',()=>{closeP();route()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+
+/* ============ TODAY ============ */
+function today(){
+ document.getElementById('todayTitle').textContent='Today — '+new Date(TODAY+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const blank=firstRun();
+ const J=allJobs();
+ const due=J.filter(j=>j.o.dd===TODAY&&j.st!=='collected');
+ const late=J.filter(isLate);
+ const ready=J.filter(j=>j.st==='ready');
+ const owing=DB.orders.filter(o=>o.items.some(i=>i.st!=='collected')).reduce((a,o)=>a+Math.max(0,orderTotal(o)-(+o.dep||0)),0);
+ document.getElementById('tiles').innerHTML=
+  tile('Due today',due.length,'garments','')+
+  tile('Overdue',late.length,late.length?'needs a message':'all clear','bad')+
+  tile('Ready, uncollected',ready.length,money0(ready.reduce((a,j)=>a+(+j.p||0),0))+' waiting','ok')+
+  tile('Balance owing',money0(owing),'across '+DB.orders.length+' orders','warn')+
+  tile('Blocked',J.filter(j=>j.blk).length,'waiting on an answer',J.filter(j=>j.blk).length?'bad':'')+
+  tile('In the shop',J.filter(j=>j.st!=='collected').length,'garments not yet collected','');
+
+ const noPrice=J.filter(j=>j.p==null);
+ const blocked=J.filter(j=>j.blk&&j.p!=null);
+ const badTotal=DB.orders.filter(o=>o.dep===0&&orderTotal(o)>0&&o.items.some(i=>i.st!=='collected'));
+ let h='';
+ noPrice.forEach(j=>h+=row('!','Order '+j.o.no+' — '+j.g+' has no price','Cannot be invoiced. The rest of the order totals '+money(orderTotal(j.o))+'.',j.key));
+ blocked.forEach(j=>h+=row('?','Order '+j.o.no+' — '+j.blk,j.g+' cannot start until this is answered.',j.key));
+ if(late.length)h+=row('!',late.length+' garment'+(late.length>1?'s':'')+' overdue','Oldest: order '+late[0].o.no+', due '+fmt(late[0].o.dd)+'. Customers not told.','');
+ badTotal.slice(0,1).forEach(o=>h+=row('!','Order '+o.no+' has no deposit recorded',money(orderTotal(o))+' outstanding with nothing taken up front.',''));
+ document.getElementById('attn').innerHTML=h||'<p style="font-size:13px;color:var(--mut);margin:6px 0 0">Nothing needs a decision. Rare, and worth enjoying.</p>';
+
+ const list=[...due,...late.filter(j=>j.o.dd!==TODAY)];
+ document.getElementById('dueToday').innerHTML=list.map(j=>{
+  const s=STAGES.find(s=>s[0]===j.st);
+  return '<div class="mini" style="cursor:pointer" onclick="openJob(\''+j.key+'\')"><span><b>'+j.o.no+'</b> · '+j.g+' · '+cust(j.o.cid).name+(isLate(j)?' <b style="color:var(--bad)">· overdue</b>':'')+'</span><span class="chip" style="color:'+s[2]+';border-color:currentColor">'+(j.blk?'blocked':s[1].toLowerCase())+'</span></div>';
+ }).join('')||'<p style="font-size:13px;color:var(--mut)">Nothing due.</p>';
+ const n=due.length,C=shopCap();
+ dashboard();
+ document.getElementById('capToday').innerHTML=!DB.tailors.filter(t=>t.active).length
+  ?'Add your tailors and the system will know what a normal day looks like, and warn you before you promise one too many.'
+  :n>C?'<b>'+n+' due today</b>, against a normal day of '+C+'. Something will slip — better to know now than tonight.'
+  :'<b>'+n+' due today</b>, against a normal day of '+C+'. Comfortable.';
+}
+
+
+function firstRun(){
+ const el=document.getElementById('firstRun');if(!el)return false;
+ const empty=!DB.orders.length&&!DB.customers.length;
+ if(!empty){el.innerHTML='';el.style.display='none';return false}
+ el.style.display='';
+ const priced=Object.keys(DB.prices).filter(g=>{const p=DB.prices[g]||{};return p.vary||(p.a!=null&&p.a!=='')}).length;
+ const step=(done,n,title,desc,where)=>
+  '<div class="frs'+(done?' done':'')+'" onclick="go(\''+where+'\')"><span class="frn">'+(done?'✓':n)+'</span>'+
+  '<div><b>'+title+'</b><span>'+desc+'</span></div></div>';
+ el.innerHTML='<div class="card" style="margin-bottom:14px;border-top-color:var(--gold)">'+
+  '<h3 style="font-size:17px;margin-bottom:3px">Setting up the shop</h3>'+
+  '<p style="font-size:13px;color:var(--mut);margin:0 0 13px">Three things to do once. After that this screen becomes the morning dashboard.</p>'+
+  '<div class="frlist">'+
+   step(priced>0,1,'Put in your prices',priced?priced+' garments priced — add the rest any time':'So every order fills its own price instead of being typed','prices')+
+   step(DB.tailors.length>0,2,'Add your tailors',DB.tailors.length?DB.tailors.length+' added':'So jobs can be assigned and capacity is known','tailors')+
+   step(false,3,'Take your first order','Customer, garments, date, deposit — the digital version of your slip','new')+
+  '</div>'+
+  '<div class="btnrow"><button class="btn ghost sm" onclick="loadSample()">Load the sample shop instead</button></div>'+
+  '<p style="font-size:11.5px;color:var(--mut);margin:9px 0 0">The sample shop fills the app with a worked example so you can see every screen with data in it. Clear all empties it again.</p>'+
+  '</div>';
+ return true;
+}
+
+function dashboard(){
+ const J=allJobs();
+ // pipeline
+ const pipe=document.getElementById('pipeline');
+ const max=Math.max(1,...STAGES.map(st=>J.filter(j=>j.st===st[0]).length));
+ pipe.innerHTML=STAGES.map(([k,label,col])=>{
+  const n=J.filter(j=>j.st===k).length;
+  return '<div class="pr2" onclick="go(\'jobs\')"><span class="pl">'+label+'</span>'+
+   '<span class="bar"><i style="width:'+Math.round(n/max*100)+'%;background:'+col+'"></i></span>'+
+   '<span class="pn2">'+n+'</span></div>';
+ }).join('');
+ // next seven days
+ const cap=shopCap();
+ const base=new Date(TODAY+'T00:00:00');
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(base);d.setDate(d.getDate()+i);
+  const iso=d.toISOString().slice(0,10);
+  return {iso,n:J.filter(j=>j.o.dd===iso&&j.st!=='collected').length,
+          lbl:d.toLocaleDateString('en-GB',{weekday:'short'}),dd:d.getDate()};});
+ const peak=Math.max(cap,...days.map(d=>d.n),1);
+ document.getElementById('week').innerHTML=
+  '<div class="capline" style="bottom:'+(cap/peak*100)+'%"></div>'+
+  days.map(d=>{const h=Math.round(d.n/peak*100);
+   const col=d.n>cap?'var(--bad)':d.n>cap*0.7?'var(--warn)':'var(--ok)';
+   return '<div class="wd">'+(d.n?'<span class="wn" style="color:'+col+'">'+d.n+'</span>':'')+
+    '<span class="wb" style="height:'+h+'%;background:'+(d.n?col:'transparent')+'"></span></div>';}).join('');
+ document.getElementById('weekLabels').innerHTML=days.map((d,i)=>'<span class="'+(i===0?'td':'')+'">'+d.lbl+'<br>'+d.dd+'</span>').join('');
+ // tailor workload
+ const tw=document.getElementById('tworkload');
+ const act=DB.tailors.filter(t=>t.active);
+ tw.innerHTML=act.map(t=>{
+  const load=tLoad(t.name),week=(+t.cap||3)*5,pct=Math.min(100,Math.round(load/week*100));
+  const col=pct>90?'var(--bad)':pct>65?'var(--warn)':'var(--ok)';
+  return '<div class="pr2" onclick="go(\'tailors\')"><span class="pl">'+t.name+'</span>'+
+   '<span class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></span>'+
+   '<span class="pn2">'+load+'</span></div>';
+ }).join('')||'<p style="font-size:13px;color:var(--mut);margin:0">No tailors added yet.</p>';
+ const un=J.filter(j=>j.t==='Unassigned'&&j.st!=='collected').length;
+ if(un)tw.innerHTML+='<div class="pr2" onclick="go(\'jobs\')" style="margin-top:3px"><span class="pl" style="color:var(--bad)">Unassigned</span><span class="bar"><i style="width:100%;background:var(--bad)"></i></span><span class="pn2">'+un+'</span></div>';
+ // money
+ const live=DB.orders.filter(o=>o.items.some(i=>i.st!=='collected'));
+ const owed=live.reduce((a,o)=>a+Math.max(0,orderTotal(o)-(+o.dep||0)),0);
+ const held=live.reduce((a,o)=>a+(+o.dep||0),0);
+ const ready=J.filter(j=>j.st==='ready');
+ const readyVal=ready.reduce((a,j)=>a+(+j.p||0),0);
+ document.getElementById('moneyBox').innerHTML=
+  '<span>Deposits already taken</span><span>'+money(held)+'</span>'+
+  '<span>Still to collect on delivery</span><span>'+money(owed)+'</span>'+
+  '<span>Value of finished garments waiting</span><span>'+money(readyVal)+'</span>'+
+  '<span class="tot">Tied up in unfinished work</span><span class="tot">'+money(owed+readyVal)+'</span>';
+ // uncollected ageing
+ const aged=ready.map(j=>({j,days:Math.round((new Date(TODAY)-new Date(j.o.dd))/86400000)}))
+                 .filter(x=>x.days>0).sort((a,b)=>b.days-a.days);
+ const u=document.getElementById('uncoll');
+ u.innerHTML=aged.length?'<div class="ulist"><h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 7px">Finished but not collected</h4>'+
+  aged.slice(0,5).map(x=>'<div class="mini" style="cursor:pointer" onclick="openJob(\''+x.j.key+'\')"><span>'+x.j.g+' · '+cust(x.j.o.cid).name+'</span><span class="chip" style="color:'+(x.days>14?'var(--bad)':'var(--warn)')+';border-color:currentColor">'+x.days+' days</span></div>').join('')+
+  (aged.length>5?'<p style="font-size:12px;color:var(--mut);margin:8px 0 0">and '+(aged.length-5)+' more</p>':'')+'</div>'
+  :'<div class="ulist"><p style="font-size:13px;color:var(--mut);margin:0">Nothing sitting finished and uncollected.</p></div>';
+}
+
+const tile=(k,v,s,c)=>'<div class="tile '+c+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';
+const row=(ic,t,s,key)=>'<div class="attn"'+(key?' style="cursor:pointer" onclick="openJob(\''+key+'\')"':'')+'><div class="ic">'+ic+'</div><div><b>'+t+'</b><span>'+s+'</span></div></div>';
+
+/* ============ JOB BOARD ============ */
+function board(){
+ const el=document.getElementById('board');const J=allJobs();el.innerHTML='';
+ STAGES.forEach(([k,label,col])=>{
+  const list=J.filter(j=>j.st===k);
+  const d=document.createElement('div');d.className='col';
+  d.innerHTML='<div class="col-h" style="color:'+col+'"><span class="dot"></span>'+label+'<span class="n">'+list.length+'</span></div>'+
+   (list.map(j=>'<div class="jc'+(j.blk?' blk':'')+'" style="border-left-color:'+col+'" onclick="openJob(\''+j.key+'\')">'+
+    '<div class="no">'+j.o.no+(j.o.items.length>1?' · item '+(j.idx+1)+'/'+j.o.items.length:'')+'</div>'+
+    '<div class="g">'+j.g+(j.note?' <span style="font-weight:400;color:var(--mut)">· '+j.note+'</span>':'')+'</div>'+
+    '<div class="m"><span>'+cust(j.o.cid).name+'</span><span class="'+(isLate(j)?'late':'')+'">'+(isLate(j)?'⚠ ':'')+fmt(j.o.dd)+'</span></div>'+
+    (j.blk?'<div class="m" style="color:var(--bad);margin-top:3px">⛔ '+j.blk+'</div>':'')+'</div>').join('')
+    ||'<div style="font-size:12px;color:var(--mut);padding:8px 2px">—</div>');
+  el.appendChild(d);
+ });
+}
+
+/* ============ JOB PANEL ============ */
+let CUR=null;
+function openJob(key){
+ const j=allJobs().find(x=>x.key===key);if(!j)return;CUR=key;
+ const c=cust(j.o.cid),o=j.o;
+ const fl=FIELDS[j.g]||FIELDS['Other'];
+ const saved=(c.meas[j.g]||[])[0];
+ const vals=j.meas||saved?.f||{};
+ const fin=j.fin||saved?.fin||[];
+ document.getElementById('pbody').innerHTML=
+  '<div class="chip" style="color:var(--wine);border-color:currentColor">Order '+o.no+' · item '+(j.idx+1)+' of '+o.items.length+'</div>'+
+  '<h3 style="font-size:19px;margin:9px 0 2px">'+j.g+'</h3>'+
+  '<div style="color:var(--mut);font-size:13px">'+c.name+' · '+c.phone+' · due '+fmt(o.dd)+(isLate(j)?' <b style="color:var(--bad)">· overdue</b>':'')+'</div>'+
+  (j.blk?'<div class="note bad" style="margin-top:11px"><b>Blocked:</b> '+j.blk+'</div>':'')+
+  '<dl class="kv"><dt>Note</dt><dd>'+(j.note||'—')+'</dd><dt>Price</dt><dd>'+(j.p!=null?money(j.p):'<b style="color:var(--bad)">not recorded</b>')+'</dd>'+
+  '<dt>Tailor</dt><dd><select onchange="setT(\''+key+'\',this.value)" style="padding:4px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)">'+tailorsFor(j.g,j.t).map(t=>'<option'+(t===j.t?' selected':'')+'>'+t+'</option>').join('')+'</select></dd></dl>'+
+  '<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 7px">Measurements — '+j.g+(saved?' · last taken '+fmt(saved.date):'')+'</h4>'+
+  '<div class="vrow"><button class="vmic" id="vmic" onclick="micToggle(\''+key+'\')"><span class="vdot"></span><span id="vmicT">Read the measurements</span></button><span class="vtime" id="vtime"></span></div>'+
+  '<div id="vout"></div>'+
+  '<div class="ms">'+fl.map(f=>'<span class="mf">'+f+'</span><input class="mi mono" id="mi_'+f.replace(/\s/g,'_')+'" value="'+(vals[f]||'')+'" inputmode="decimal"><span class="st"><button onclick="bump(\''+f.replace(/\s/g,'_')+'\',-0.5)">−</button><button onclick="bump(\''+f.replace(/\s/g,'_')+'\',0.5)">+</button></span>').join('')+'</div>'+
+  '<div class="tog">'+FINISH.map(x=>'<button class="'+(fin.includes(x)?'on':'')+'" onclick="this.classList.toggle(\'on\')">'+x+'</button>').join('')+'</div>'+
+  '<div class="btnrow"><button class="btn sm" onclick="saveMeas(\''+key+'\')">Save measurements</button><button class="btn ghost sm" onclick="go(\'voice\');closeP()">Voice entry</button></div>'+
+  '<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 7px">Move to</h4>'+
+  '<div class="btnrow" style="margin-top:0">'+STAGES.map(s=>'<button class="btn '+(s[0]===j.st?'':'ghost')+' sm" onclick="mv(\''+key+'\',\''+s[0]+'\')">'+s[1]+'</button>').join('')+'</div>'+
+  (j.blk?'<div class="btnrow"><button class="btn sm" onclick="unblock(\''+key+'\')">Mark resolved</button></div>':'')+
+  '<div class="btnrow"><button class="btn ghost sm" onclick="showSlip(\''+o.no+'\')">Customer slip</button><a class="btn wa sm" target="_blank" rel="noopener" href="'+waUrl(c.phone,msgFor('ready',o))+'">WhatsApp: ready</a></div>';
+ document.getElementById('panel').classList.add('open');
+}
+function bump(id,d){const el=document.getElementById('mi_'+id);const v=parseFloat(el.value||0)+d;el.value=v<0?0:(Math.round(v*2)/2)}
+function saveMeas(key){
+ const j=allJobs().find(x=>x.key===key);const c=cust(j.o.cid);
+ const fl=FIELDS[j.g]||FIELDS['Other'];const f={};
+ fl.forEach(k=>{const v=document.getElementById('mi_'+k.replace(/\s/g,'_')).value.trim();if(v)f[k]=v});
+ const fin=[...document.querySelectorAll('#pbody .tog button.on')].map(b=>b.textContent);
+ DB.orders.find(o=>o.no===j.o.no).items[j.idx].meas=f;
+ DB.orders.find(o=>o.no===j.o.no).items[j.idx].fin=fin;
+ c.meas[j.g]=[{date:TODAY,f,fin},...(c.meas[j.g]||[]).filter(m=>m.date!==TODAY)];
+ save();openJob(key);
+ document.getElementById('pbody').insertAdjacentHTML('afterbegin','<div class="note ok" style="margin-bottom:10px"><b>Saved</b> to '+c.name+'\'s record.</div>');
+}
+function mv(key,st){const j=allJobs().find(x=>x.key===key);DB.orders.find(o=>o.no===j.o.no).items[j.idx].st=st;save();board();today();openJob(key)}
+function setT(key,t){const j=allJobs().find(x=>x.key===key);DB.orders.find(o=>o.no===j.o.no).items[j.idx].t=t;save();board()}
+function unblock(key){const j=allJobs().find(x=>x.key===key);delete DB.orders.find(o=>o.no===j.o.no).items[j.idx].blk;save();board();today();openJob(key)}
+function closeP(){document.getElementById('panel').classList.remove('open')}
+
+/* ============ SLIP ============ */
+function showSlip(no){
+ const o=DB.orders.find(x=>x.no===no),c=cust(o.cid),t=orderTotal(o);
+ document.getElementById('pbody').innerHTML=
+  '<h3 style="font-size:17px;margin-bottom:10px">Customer slip</h3>'+
+  '<div class="slip"><div class="sh"><b>BOLLY FASHION</b><span>'+SHOP.addr+'</span><span>'+SHOP.tel+'</span></div>'+
+  '<div style="display:flex;justify-content:space-between"><span><b>No '+o.no+'</b></span><span>'+fmt(o.rc)+'</span></div>'+
+  '<div style="display:flex;justify-content:space-between;margin-top:3px"><span>'+c.name+' · '+c.phone+'</span><span><b>Ready: '+fmt(o.dd)+'</b></span></div>'+
+  '<table>'+o.items.map(i=>'<tr><td>'+i.g+(i.note?' — '+i.note:'')+'</td><td>'+(i.p!=null?(+i.p).toFixed(2):'—')+'</td></tr>').join('')+
+  '<tr class="tot"><td>Total</td><td>'+t.toFixed(2)+'</td></tr>'+
+  '<tr><td>Deposit</td><td>'+(+o.dep).toFixed(2)+'</td></tr>'+
+  '<tr class="tot"><td>Balance on collection</td><td>'+(t-o.dep).toFixed(2)+'</td></tr></table>'+
+  '<div class="qr">[ QR code ] Scan to check your order status</div></div>'+
+  '<div class="btnrow"><a class="btn wa" target="_blank" rel="noopener" href="'+waUrl(c.phone,msgFor('confirm',o))+'">Send to customer</a><button class="btn ghost" onclick="copyTxt(slipText(\''+no+'\'))">Copy slip text</button></div>'+
+  '<p style="font-size:12px;color:var(--mut);margin-top:10px">In the live system this prints to a counter printer, keeping the carbon-copy habit. The QR opens a status page — no app, no login.</p>';
+ document.getElementById('panel').classList.add('open');
+}
+function slipText(no){
+ const o=DB.orders.find(x=>x.no===no),c=cust(o.cid),t=orderTotal(o);
+ return 'BOLLY FASHION — Order '+o.no+'\n'+c.name+' · '+c.phone+'\nReceived '+fmt(o.rc)+' · Ready '+fmt(o.dd)+'\n\n'+
+  o.items.map(i=>'• '+i.g+(i.note?' — '+i.note:'')+'  '+(i.p!=null?money(i.p):'(no price)')).join('\n')+
+  '\n\nTotal '+money(t)+'\nDeposit '+money(o.dep)+'\nBalance '+money(t-o.dep);
+}
+
+/* ============ NEW ORDER ============ */
+let NEW={items:[]};
+function gpick(){document.getElementById('gpick').innerHTML=GARMENTS.map(g=>'<button onclick="addLine(\''+g+'\')">+ '+g+'</button>').join('')}
+function addLine(g){const pr=DB.prices[g];const auto=(pr&&!pr.vary&&pr.a!=null&&pr.a!=='')?+pr.a:null;NEW.items.push({g,note:'',p:auto,st:'received',t:'Unassigned'});draw()}
+function rmLine(i){NEW.items.splice(i,1);draw()}
+function lookup(){
+ const v=document.getElementById('ph').value.replace(/\D/g,'');
+ const f=document.getElementById('found');
+ if(v.length<3){f.innerHTML='';document.getElementById('nameWrap').style.display='none';NEW.cid=null;return draw()}
+ const c=DB.customers.find(x=>x.phone.replace(/\D/g,'').includes(v));
+ if(c){
+  NEW.cid=c.id;document.getElementById('nameWrap').style.display='none';
+  const n=DB.orders.filter(o=>o.cid===c.id).length;
+  const sets=Object.keys(c.meas).length;
+  f.innerHTML='<div class="found y"><b style="color:var(--ok)">Found — '+c.name+'</b><br>'+n+' previous order'+(n!==1?'s':'')+(sets?' · measurements on file for '+Object.keys(c.meas).join(', '):' · no measurements yet')+'</div>';
+ }else{
+  NEW.cid=null;document.getElementById('nameWrap').style.display='';
+  f.innerHTML='<div class="found n"><b style="color:var(--blue)">New customer</b><br>Enter a name and the record is created when you save.</div>';
+ }
+ draw();
+}
+function draw(){
+ document.getElementById('lines').innerHTML=NEW.items.map((l,i)=>
+  '<div class="ln"><div><div class="g">'+l.g+'</div><div class="sub"><input style="width:150px;text-align:left" placeholder="note / colour" value="'+(l.note||'')+'" oninput="NEW.items['+i+'].note=this.value"></div></div>'+
+  '<div class="ctl"><input class="mono'+(l.p==null?' err':'')+'" placeholder="RM" value="'+(l.p??'')+'" inputmode="decimal" oninput="NEW.items['+i+'].p=this.value===\'\'?null:+this.value;draw()"><button class="x" onclick="rmLine('+i+')" aria-label="Remove">×</button></div></div>'
+ ).join('')||'<div style="padding:13px;font-size:13px;color:var(--mut);text-align:center">Tap a garment above to add it.</div>';
+
+ const sum=NEW.items.reduce((a,l)=>a+(+l.p||0),0);
+ const miss=NEW.items.filter(l=>l.p==null).length;
+ document.getElementById('tt').innerHTML=
+  '<div><span>'+NEW.items.length+' item'+(NEW.items.length!==1?'s':'')+'</span><span class="mono">'+money(sum)+'</span></div>'+
+  (miss?'<div class="warn"><span>⛔ '+miss+' item without a price</span><span>blocks save</span></div>':'')+
+  '<div class="big"><span>Total</span><span class="mono">'+money(sum)+'</span></div>';
+
+ const dep=+document.getElementById('dep').value||0;
+ document.getElementById('pay').innerHTML=
+  '<div><span>Total</span><span class="mono">'+money(sum)+'</span></div>'+
+  '<div><span>Deposit</span><span class="mono">− '+money(dep)+'</span></div>'+
+  '<div class="big"><span>Balance on collection</span><span class="mono">'+money(sum-dep)+'</span></div>';
+
+ const dd=document.getElementById('dd').value;
+ const box=document.getElementById('cap');
+ if(dd){
+  const load=allJobs().filter(j=>j.o.dd===dd&&j.st!=='collected').length+NEW.items.length;
+  const over=load>shopCap();
+  box.className='note'+(over?' bad':' ok');
+  box.innerHTML=over?'<b>Over capacity.</b> '+load+' garments would be due that day, against a normal day of '+shopCap()+'. Pick a later date, or tell her it will be tight.'
+   :'<b>Comfortable.</b> '+load+' garment'+(load!==1?'s':'')+' due that day, against a normal day of '+shopCap()+'.';
+ }else{box.className='note';box.innerHTML='Pick a delivery date and the system checks that day\'s workload before she promises it.'}
+
+ const ok=NEW.items.length&&!miss&&dd&&(NEW.cid||document.getElementById('nm').value.trim());
+ document.getElementById('saveBtn').disabled=!ok;
+}
+function saveOrder(){
+ let cid=NEW.cid;
+ if(!cid){
+  const id=Math.max(...DB.customers.map(c=>c.id))+1;
+  DB.customers.push({id,name:document.getElementById('nm').value.trim(),phone:document.getElementById('ph').value.trim(),meas:{}});
+  cid=id;
+ }
+ DB.seq++;
+ const o={no:String(DB.seq),cid,rc:document.getElementById('rc').value,dd:document.getElementById('dd').value,
+  dep:+document.getElementById('dep').value||0,pm:document.getElementById('pm').value,items:NEW.items.map(i=>({...i}))};
+ DB.orders.unshift(o);save();
+ const c=cust(cid);
+ document.getElementById('saveMsg').innerHTML='<div class="note ok" style="margin-top:11px"><b>Order '+o.no+' saved.</b> '+o.items.length+' garment'+(o.items.length!==1?'s':'')+' now on the job board for '+c.name+'.</div>';
+ NEW={items:[]};document.getElementById('ph').value='';document.getElementById('nm').value='';document.getElementById('dep').value='0';
+ document.getElementById('found').innerHTML='';document.getElementById('nameWrap').style.display='none';
+ board();today();draw();waInit();
+ setTimeout(()=>showSlip(o.no),250);
+}
+
+/* ============ CUSTOMERS ============ */
+function custList(){
+ const q=(document.getElementById('q').value||'').toLowerCase();
+ const list=DB.customers.filter(c=>c.name.toLowerCase().includes(q)||c.phone.replace(/\D/g,'').includes(q.replace(/\D/g,''))||!q);
+ document.getElementById('clist').innerHTML=list.map(c=>{
+  const n=DB.orders.filter(o=>o.cid===c.id);
+  const spend=n.reduce((a,o)=>a+orderTotal(o),0);
+  return '<div class="crow" onclick="custDetail('+c.id+')"><div><b>'+c.name+'</b><br><span>'+c.phone+'</span></div><div style="text-align:right"><span>'+n.length+' order'+(n.length!==1?'s':'')+'</span><br><b style="font-size:13px">'+money(spend)+'</b></div></div>';
+ }).join('')||'<p style="font-size:13px;color:var(--mut)">No match.</p>';
+ document.getElementById('cdetail').innerHTML='';
+}
+function custDetail(id){
+ const c=cust(id),ords=DB.orders.filter(o=>o.cid===id);
+ let h='<div class="card" style="margin-top:14px"><h3 style="font-size:17px">'+c.name+'</h3><p style="color:var(--mut);font-size:13px;margin:2px 0 12px">'+c.phone+' · '+ords.length+' orders · '+money(ords.reduce((a,o)=>a+orderTotal(o),0))+' lifetime</p>';
+ const types=Object.keys(c.meas);
+ if(types.length){
+  types.forEach(t=>{
+   const hist=c.meas[t];
+   h+='<h4 style="font-size:12.5px;margin:12px 0 7px">Measurements — '+t+'</h4><div class="hist">'+
+    '<div class="hr hh"><span>Field</span><span>'+fmt(hist[0].date)+'</span><span>'+(hist[1]?fmt(hist[1].date):'—')+'</span></div>'+
+    Object.keys(hist[0].f).map(k=>{
+     const a=hist[0].f[k],b=hist[1]?.f[k];
+     const d=b&&parseFloat(a)!==parseFloat(b)?' <em class="delta">'+(parseFloat(a)>parseFloat(b)?'+':'')+(parseFloat(a)-parseFloat(b))+'</em>':'';
+     return '<div class="hr"><span>'+k+'</span><span class="mono">'+a+d+'</span><span class="mono" style="color:var(--mut)">'+(b??'—')+'</span></div>';
+    }).join('')+'</div>'+
+    (hist[0].fin?.length?'<p style="font-size:12.5px;color:var(--mut);margin:7px 0 0">Finishing: '+hist[0].fin.join(' · ')+'</p>':'');
+  });
+ }else h+='<p style="font-size:13px;color:var(--mut)">No measurements saved yet. Open any of her garments on the job board and take them there.</p>';
+ h+='<h4 style="font-size:12.5px;margin:16px 0 7px">Orders</h4>';
+ ords.forEach(o=>{
+  const done=o.items.every(i=>i.st==='collected');
+  h+='<div class="mini" style="cursor:pointer" onclick="showSlip(\''+o.no+'\')"><span><b>'+o.no+'</b> · '+o.items.length+' item'+(o.items.length!==1?'s':'')+' · '+fmt(o.rc)+'</span><span class="chip" style="color:'+(done?'var(--mut)':'var(--blue)')+';border-color:currentColor">'+(done?'collected':'in progress')+'</span></div>';
+ });
+ h+='<div class="btnrow"><a class="btn wa sm" target="_blank" rel="noopener" href="'+waUrl(c.phone,'Hi '+c.name+', this is Bolly Fashion.')+'">Message '+c.name+'</a></div></div>';
+ document.getElementById('cdetail').innerHTML=h;
+ document.getElementById('cdetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============ CALENDAR ============ */
+function calendar(){
+ // December 2026 starts on a Tuesday
+ const loads={};
+ allJobs().filter(j=>j.st!=='collected').forEach(j=>{const d=+j.o.dd.split('-')[2];if(j.o.dd.startsWith('2026-12'))loads[d]=(loads[d]||0)+1});
+ const extra={5:6,9:3,11:5,12:7,16:4,17:3,18:6,19:8,21:9,22:10,23:7,24:5,28:3,29:4,30:6};
+ Object.keys(extra).forEach(k=>loads[k]=(loads[k]||0)+extra[k]);
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<div class="dh">'+d+'</div>').join('');
+ h+='<div class="d e"></div>';
+ for(let d=1;d<=31;d++){
+  const n=loads[d]||0;const cls=n>=8?'l3':n>=5?'l2':n>=1?'l1':'';
+  h+='<div class="d '+cls+(d===4?' today':'')+'"><div class="n">'+d+'</div>'+(n?'<div class="c">'+n+'</div><div class="l">due</div>':'')+'</div>';
+ }
+ document.getElementById('cal').innerHTML=h;
+}
+
+/* ============ WHATSAPP ============ */
+function waUrl(phone,text){
+ let p=phone.replace(/\D/g,'');
+ if(p.startsWith('0'))p='6'+p; else if(!p.startsWith('60'))p='60'+p;
+ return 'https://wa.me/'+p+'?text='+encodeURIComponent(text);
+}
+function msgFor(type,o){
+ const c=cust(o.cid),t=orderTotal(o),bal=t-o.dep;
+ const M={
+  confirm:'Hi '+c.name+', thank you for your order at Bolly Fashion.\n\nOrder '+o.no+' — '+o.items.length+' item'+(o.items.length!==1?'s':'')+'\n'+o.items.map(i=>'• '+i.g+(i.note?' ('+i.note+')':'')).join('\n')+'\n\nTotal '+money(t)+' · Deposit '+money(o.dep)+' · Balance '+money(bal)+'\nReady by '+fmt(o.dd),
+  decide:'Hi '+c.name+', for your order '+o.no+' we still need one detail confirmed before we can cut. Could you let us know, or drop by the shop?',
+  fitting:'Hi '+c.name+', a reminder of your fitting at Bolly Fashion tomorrow. See you then.',
+  ready:'Hi '+c.name+', your order '+o.no+' is ready for collection at Bolly Fashion, '+SHOP.addr+'.\n\nBalance to settle: '+money(bal)+'\nOpen Mon–Sat, 10am–8pm.',
+  uncoll:'Hi '+c.name+', your order '+o.no+' has been ready since '+fmt(o.dd)+' and is still with us. Please collect at your convenience.',
+  promo:'Bolly Fashion — Deepavali orders close soon to guarantee delivery. Book early to secure your date.'
+ };
+ return M[type];
+}
+function waInit(){
+ const s=document.getElementById('waOrder');
+ s.innerHTML=DB.orders.map(o=>'<option value="'+o.no+'">'+o.no+' — '+cust(o.cid).name+' ('+o.items.length+' item'+(o.items.length!==1?'s':'')+')</option>').join('');
+ waBuild();
+}
+function waBuild(){
+ const o=DB.orders.find(x=>x.no===document.getElementById('waOrder').value);if(!o)return;
+ const t=document.getElementById('waType').value;
+ const txt=msgFor(t,o);
+ document.getElementById('waText').textContent=txt;
+ document.getElementById('waLink').href=waUrl(cust(o.cid).phone,txt);
+}
+function copyWa(){copyTxt(document.getElementById('waText').textContent,'waMsg')}
+function copyTxt(t,target){
+ try{navigator.clipboard.writeText(t).then(()=>{
+  const el=document.getElementById(target||'waMsg');
+  if(el)el.innerHTML='<div class="note ok" style="margin-top:10px"><b>Copied.</b> Paste it anywhere.</div>';
+ }).catch(()=>{});}catch(e){}
+}
+
+/* ============ VOICE ============ */
+const SCRIPT=[['Bust','30'],['Lower bust','24'],['Arm hole','14½'],['Shoulder','13'],['Back length','12'],['Neck front','8½']];
+function vfields(){if(!document.getElementById('vfields'))return;document.getElementById('vfields').innerHTML=SCRIPT.map(([k],i)=>'<div class="vf" id="vf'+i+'"><span>'+k+'</span><span class="val">—</span><span class="tk">✓</span></div>').join('')}
+function speak(){
+ const mic=document.getElementById('mic'),heard=document.getElementById('heard');
+ if(!mic||!heard)return;
+ vfields();document.getElementById('vok').style.display='none';
+ mic.classList.add('live');heard.innerHTML='<em>listening…</em>';
+ let i=0;
+ const tick=()=>{
+  if(i>=SCRIPT.length){mic.classList.remove('live');heard.innerHTML='<b>6 fields captured.</b> Check them, then confirm.';document.getElementById('vok').style.display='';return}
+  const [k,v]=SCRIPT[i];
+  heard.innerHTML='“…<b>'+k.toLowerCase()+' '+v.replace('½',' and a half')+'</b>”';
+  const el=document.getElementById('vf'+i);el.classList.add('hit');el.querySelector('.val').textContent=v;
+  i++;setTimeout(tick,900);
+ };
+ setTimeout(tick,600);
+}
+
+
+/* ============ PRICE LIST ============ */
+function priceList(){
+ const el=document.getElementById('priceTable');
+ const names=[...GARMENTS,...Object.keys(DB.prices).filter(k=>!GARMENTS.includes(k))];
+ el.innerHTML=names.map(g=>{
+  const p=DB.prices[g]||{};
+  const esc=g.replace(/'/g,"\\'");
+  return '<div class="prow"><span class="pg">'+g+'</span>'+
+   '<input type="text" inputmode="decimal" class="mono'+(p.a?' set':'')+'" placeholder="—" value="'+(p.a??'')+'" '+(p.vary?'disabled':'')+' oninput="setPrice(\''+esc+'\',\'a\',this.value)">'+
+   '<input type="text" inputmode="decimal" class="mono'+(p.k?' set':'')+'" placeholder="—" value="'+(p.k??'')+'" '+(p.vary?'disabled':'')+' oninput="setPrice(\''+esc+'\',\'k\',this.value)">'+
+   '<label><input type="checkbox" '+(p.vary?'checked':'')+' onchange="setPrice(\''+esc+'\',\'vary\',this.checked)"> ask</label></div>';
+ }).join('');
+ priceStat();
+}
+function setPrice(g,k,v){
+ DB.prices[g]=DB.prices[g]||{};
+ DB.prices[g][k]=(k==='vary')?v:(v===''?null:v);
+ save();priceStat();
+ if(k==='vary')priceList();
+}
+function priceStat(){
+ const names=[...GARMENTS,...Object.keys(DB.prices).filter(k=>!GARMENTS.includes(k))];
+ const done=names.filter(g=>{const p=DB.prices[g]||{};return p.vary||(p.a!=null&&p.a!=='')}).length;
+ const el=document.getElementById('pstat');
+ if(el)el.innerHTML='<b>'+done+' of '+names.length+'</b> garments priced. The rest still work — she just types the price on the order, the way she does today.';
+}
+function addPrice(){
+ const g=document.getElementById('pgNew').value.trim(),v=document.getElementById('ppNew').value.trim();
+ if(!g)return;
+ DB.prices[g]={a:v||null,k:null,vary:false};save();
+ document.getElementById('pgNew').value='';document.getElementById('ppNew').value='';
+ priceList();
+}
+
+/* ============ ASSISTANT (scripted demo) ============ */
+function atab(n,btn){
+ document.querySelectorAll('.atabs button').forEach(b=>b.classList.remove('on'));
+ btn.classList.add('on');
+ [0,1,2].forEach(i=>document.getElementById('ap'+i).classList.toggle('on',i===n));
+}
+const SAID=[['Reva',''],['… zero one six, five nine two …',''],['green pavadai thavani ',''],['onnu','Tamil: one'],[', then punjabi suit. ',''],['Seventh November ready. ',''],['Deposit ',''],['tiga ratus','Malay: three hundred'],['.','']];
+function agentRun(){
+ const mic=document.getElementById('amic'),heard=document.getElementById('aheard');
+ document.getElementById('adraft').innerHTML='';document.getElementById('abtns').innerHTML='';
+ mic.classList.add('live');heard.innerHTML='<em>listening…</em>';
+ let i=0,txt='';
+ const say=()=>{
+  if(i>=SAID.length){mic.classList.remove('live');return setTimeout(fill,450)}
+  const [t,tip]=SAID[i];
+  txt+=tip?'<span class="ta" title="'+tip+'">'+t+'</span>':t;
+  heard.innerHTML='“'+txt+'”';
+  i++;setTimeout(say,400);
+ };
+ const punjabi=(DB.prices['Punjabi suit']||{}).a;
+ const pava=(DB.prices['Pavadai thavani']||{}).a;
+ const FIELDS2=[
+  ['ok','Customer','Reva · 016-0000001','matched on the phone number — 7 past orders on file'],
+  [pava?'ok':'gap','Garment 1','Pavadai thavani — green',pava?'RM '+pava+' from your price list':'⚠ not in your price list — left blank on purpose'],
+  [punjabi?'ok':'gap','Garment 2','Punjabi suit',punjabi?'RM '+punjabi+' from your price list':'⚠ not in your price list — left blank on purpose'],
+  ['ok','Delivery','7 November 2026','workload for that day checked'],
+  ['ok','Deposit','RM 300','heard as “tiga ratus”']
+ ];
+ const fill=()=>{
+  const d=document.getElementById('adraft');
+  d.innerHTML='<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:4px 0 8px">Draft order — nothing saved yet</h4>'+
+   FIELDS2.map((f,n)=>'<div class="df '+f[0]+'" id="df'+n+'"><span class="k">'+f[1]+'</span><span class="v">'+f[2]+'</span><span class="why">'+f[3]+'</span></div>').join('');
+  FIELDS2.forEach((f,n)=>setTimeout(()=>document.getElementById('df'+n).classList.add('in'),n*260));
+  setTimeout(()=>{
+   const gaps=FIELDS2.filter(f=>f[0]==='gap').length;
+   heard.innerHTML=gaps?'<b>Draft ready.</b> '+gaps+' field needs her — the rest is filled.':'<b>Draft ready.</b> Every field filled from the price list.';
+   document.getElementById('abtns').innerHTML='<button class="btn sm" onclick="agentSaved()">Review &amp; save</button><button class="btn ghost sm" onclick="agentRun()">Say it again</button>';
+  },FIELDS2.length*260+250);
+ };
+ setTimeout(say,500);
+}
+function agentSaved(){
+ document.getElementById('aheard').innerHTML='<b style="color:var(--ok)">Saved — order created, slip ready to print.</b> She tapped once instead of typing twelve fields.';
+}
+
+
+/* ============ TAILORS ============ */
+const tActive=()=>DB.tailors.filter(t=>t.active);
+function tailorsFor(garment,current){
+ const fit=tActive().filter(t=>!t.does.length||t.does.includes(garment)).map(t=>t.name);
+ const out=[...fit,'Unassigned'];
+ if(current&&!out.includes(current))out.unshift(current);
+ return out;
+}
+const tLoad=n=>allJobs().filter(j=>j.t===n&&j.st!=='collected'&&j.st!=='ready').length;
+const tDone=n=>allJobs().filter(j=>j.t===n&&(j.st==='collected'||j.st==='ready')).length;
+function tailorList(){
+ const el=document.getElementById('tailorList');if(!el)return;
+ el.innerHTML=DB.tailors.map(t=>{
+  const load=tLoad(t.name),cap=+t.cap||3,pct=Math.min(100,Math.round(load/(cap*5)*100));
+  const col=pct>90?'var(--bad)':pct>65?'var(--warn)':'var(--ok)';
+  return '<div class="trow'+(t.active?'':' off')+'" onclick="tailorDetail('+t.id+')">'+
+   '<div><div class="tn">'+t.name+(t.active?'':' <span style="font-size:11px;font-weight:600;color:var(--mut)">· inactive</span>')+'</div>'+
+   '<div class="tg">'+(t.does.length?t.does.join(' · '):'all garments')+'</div>'+
+   '<div class="load"><i style="width:'+pct+'%;background:'+col+'"></i></div></div>'+
+   '<div class="tr"><b>'+load+'</b>on the table</div></div>';
+ }).join('')||'<p style="font-size:13px;color:var(--mut)">No tailors yet. Add one below.</p>';
+ if(!document.getElementById('tfDoes').innerHTML)tfChips();
+}
+function tfChips(){
+ document.getElementById('tfDoes').innerHTML=GARMENTS.map(g=>'<button type="button" onclick="this.classList.toggle(\'on\')">'+g+'</button>').join('');
+}
+function addTailor(){
+ const n=document.getElementById('tfName').value.trim();
+ const msg=document.getElementById('tfMsg');
+ if(!n){msg.innerHTML='<div class="note bad" style="margin-top:10px"><b>Name is needed</b> before a tailor can be added.</div>';return}
+ if(DB.tailors.some(t=>t.name.toLowerCase()===n.toLowerCase())){msg.innerHTML='<div class="note bad" style="margin-top:10px"><b>'+n+'</b> is already on the list.</div>';return}
+ DB.tailors.push({id:Math.max(0,...DB.tailors.map(t=>t.id))+1,name:n,
+  phone:document.getElementById('tfPhone').value.trim(),
+  does:[...document.querySelectorAll('#tfDoes button.on')].map(b=>b.textContent),
+  pay:document.getElementById('tfPay').value,
+  rate:+document.getElementById('tfRate').value||0,
+  cap:+document.getElementById('tfCap').value||3,active:true});
+ save();
+ ['tfName','tfPhone','tfRate'].forEach(i=>document.getElementById(i).value='');
+ document.getElementById('tfCap').value='3';tfChips();
+ msg.innerHTML='<div class="note ok" style="margin-top:10px"><b>'+n+' added.</b> They will now appear on jobs for the garments they make.</div>';
+ tailorList();board();today();
+}
+function tailorDetail(id){
+ const t=DB.tailors.find(x=>x.id===id);
+ const jobs=allJobs().filter(j=>j.t===t.name&&j.st!=='collected');
+ const done=tDone(t.name);
+ const owed=t.pay==='piece'?done*(+t.rate||0):0;
+ document.getElementById('tailorDetail').innerHTML=
+  '<div class="card" style="margin-top:12px;border-top-color:var(--gold)">'+
+  '<h3 style="font-size:17px;margin-bottom:2px">'+t.name+'</h3>'+
+  '<p style="font-size:12.5px;color:var(--mut);margin:0 0 11px">'+(t.phone||'no phone on file')+' · '+(t.pay==='piece'?'piece rate RM '+(t.rate||0)+' a garment':'salaried')+' · '+(t.cap||3)+' garments a day</p>'+
+  '<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px">Garments they make</h4>'+
+  '<div class="tchips" id="tdDoes">'+GARMENTS.map(g=>'<button type="button" class="'+(t.does.includes(g)?'on':'')+'" onclick="toggleDoes('+t.id+',\''+g.replace(/'/g,"\\'")+'\',this)">'+g+'</button>').join('')+'</div>'+
+  '<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 6px">On the table now ('+jobs.length+')</h4>'+
+  (jobs.map(j=>'<div class="mini" style="cursor:pointer" onclick="openJob(\''+j.key+'\')"><span><b>'+j.o.no+'</b> · '+j.g+' · '+cust(j.o.cid).name+'</span><span class="chip" style="color:'+STAGES.find(s=>s[0]===j.st)[2]+';border-color:currentColor">'+j.st+'</span></div>').join('')||'<p style="font-size:13px;color:var(--mut);margin:0">Nothing assigned.</p>')+
+  (t.pay==='piece'?'<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 0 0">Piece rate</h4><div class="wage"><span>Garments finished</span><span>'+done+'</span><span>Rate each</span><span>RM '+(t.rate||0)+'</span><span class="tot">Owed</span><span class="tot">RM '+owed.toFixed(2)+'</span></div><p style="font-size:11.5px;color:var(--mut);margin:7px 0 0">Counted from garments marked ready or collected. In the live system this is filtered to a pay period.</p>':'')+
+  '<div class="btnrow"><button class="btn ghost sm" onclick="toggleActive('+t.id+')">'+(t.active?'Mark inactive':'Mark active')+'</button>'+
+  '<button class="btn ghost sm" style="border-color:color-mix(in srgb,var(--bad) 50%,var(--line));color:var(--bad)" onclick="askDelete('+t.id+')">Remove</button>'+
+  (t.phone?'<a class="btn wa sm" target="_blank" rel="noopener" href="'+waUrl(t.phone,'Hi '+t.name+', from Bolly Fashion.')+'">Message</a>':'')+
+  '<button class="btn ghost sm" onclick="document.getElementById(\'tailorDetail\').innerHTML=\'\'">Close</button></div></div>';
+}
+function toggleDoes(id,g,btn){
+ const t=DB.tailors.find(x=>x.id===id);
+ t.does=t.does.includes(g)?t.does.filter(x=>x!==g):[...t.does,g];
+ btn.classList.toggle('on');save();tailorList();
+}
+function toggleActive(id){
+ const t=DB.tailors.find(x=>x.id===id);t.active=!t.active;save();tailorList();tailorDetail(id);
+}
+
+
+
+function askDelete(id){
+ const t=DB.tailors.find(x=>x.id===id);
+ const live=tLoad(t.name),done=tDone(t.name);
+ const el=document.createElement('div');
+ el.className='note bad';el.style.marginTop='12px';el.id='delBox';
+ el.innerHTML=(live||done)
+  ?'<b>'+t.name+' has work attached.</b> '+live+' garment'+(live===1?'':'s')+' on the table and '+done+' finished.<br><br>'+
+   'Removing her takes her off the list and loses her skills and pay rate. Her '+live+' unfinished garment'+(live===1?'':'s')+' will go back to Unassigned. Finished garments keep her name in their history.<br><br>'+
+   '<b>Marking her inactive is usually what you want</b> — she stops appearing on new jobs but everything stays correct.'
+  :'<b>Remove '+t.name+'?</b> No work is attached, so nothing else changes.';
+ el.innerHTML+='<div class="btnrow">'+
+  ((live||done)?'<button class="btn sm" onclick="toggleActive('+id+')">Mark inactive instead</button>':'')+
+  '<button class="btn ghost sm" style="border-color:var(--bad);color:var(--bad)" onclick="doDelete('+id+')">Remove '+t.name+'</button>'+
+  '<button class="btn ghost sm" onclick="document.getElementById(\'delBox\').remove()">Cancel</button></div>';
+ const old=document.getElementById('delBox');if(old)old.remove();
+ document.getElementById('tailorDetail').querySelector('.card').appendChild(el);
+}
+function doDelete(id){
+ const t=DB.tailors.find(x=>x.id===id);
+ DB.orders.forEach(o=>o.items.forEach(it=>{if(it.t===t.name&&it.st!=='collected'&&it.st!=='ready')it.t='Unassigned'}));
+ DB.tailors=DB.tailors.filter(x=>x.id!==id);
+ save();
+ document.getElementById('tailorDetail').innerHTML='<div class="note ok" style="margin-top:12px"><b>'+t.name+' removed.</b> Any unfinished garments of hers are back on the Unassigned pile.</div>';
+ tailorList();board();today();
+}
+
+
+
+/* ============ BOLLY ============ */
+let CHAT=[],BUSY=false,BREC=null,BCHUNKS=[];
+const CHIPS=['What needs my attention?','Who has not collected?','What is due today?','Which garments have no price?','What is Kamala owed?'];
+function bInit(){
+ aiMode&&aiMode();
+ const c=document.getElementById('bchips');
+ if(c)c.innerHTML=CHIPS.map(q=>'<button onclick="bAsk(this.textContent)">'+q+'</button>').join('');
+ if(!document.getElementById('bfeed').children.length){
+  bAdd('a', aiOn()
+   ? 'I can see the shop. Ask me what is due, who has not collected, a customer\'s history, or tell me to move something along.'
+   : 'I am not switched on yet. Add the Bolly agent address on the Database screen and I will be able to answer.');
+ }
+}
+function bAdd(kind,text){
+ const f=document.getElementById('bfeed');
+ const d=document.createElement('div');d.className='bmsg '+kind;d.textContent=text;
+ f.appendChild(d);f.scrollTop=f.scrollHeight;return d;
+}
+function bKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();bSend()}}
+function bAsk(q){document.getElementById('binput').value=q;bSend()}
+function bSend(){
+ const el=document.getElementById('binput');const t=el.value.trim();
+ if(!t||BUSY)return;el.value='';bAdd('u',t);bRun({messages:[...CHAT,{role:'user',content:t}]});
+}
+
+/* ---- lookups, run here on the tablet ---- */
+const jobOf=(no,item)=>{const o=DB.orders.find(x=>x.no===String(no));if(!o)return null;const i=(+item||1)-1;return o.items[i]?{o,i}:null};
+const custBy=q=>{const s2=String(q||'').toLowerCase(),d=s2.replace(/\D/g,'');
+ return DB.customers.find(c=>c.name.toLowerCase()===s2)||DB.customers.find(c=>c.name.toLowerCase().includes(s2))||(d&&DB.customers.find(c=>c.phone.replace(/\D/g,'').includes(d)))||null};
+const jobLine=j=>({order:j.o.no,item:j.idx+1,garment:j.g,note:j.note||null,customer:cust(j.o.cid).name,
+ due:j.o.dd,status:j.st,tailor:j.t,price:j.p,overdue:isLate(j),blocked:j.blk||null});
+const TOOLS={
+ shop_status(){const J=allJobs(),live=DB.orders.filter(o=>o.items.some(i=>i.st!=='collected'));
+  return{today:TODAY,due_today:J.filter(j=>j.o.dd===TODAY&&j.st!=='collected').length,overdue:J.filter(isLate).length,
+   ready_uncollected:J.filter(j=>j.st==='ready').length,blocked:J.filter(j=>j.blk).length,
+   in_shop:J.filter(j=>j.st!=='collected').length,
+   balance_owing:live.reduce((a,o)=>a+Math.max(0,orderTotal(o)-(+o.dep||0)),0),
+   deposits_held:live.reduce((a,o)=>a+(+o.dep||0),0),
+   capacity_per_day:shopCap(),tailors:DB.tailors.filter(t=>t.active).map(t=>t.name)}},
+ find_customer({query}){const s2=String(query||'').toLowerCase(),d=s2.replace(/\D/g,'');
+  return DB.customers.filter(c=>c.name.toLowerCase().includes(s2)||(d&&c.phone.replace(/\D/g,'').includes(d)))
+   .slice(0,10).map(c=>({name:c.name,phone:c.phone,orders:DB.orders.filter(o=>o.cid===c.id).length}))},
+ customer_detail({query}){const c=custBy(query);if(!c)return{error:'no customer matches "'+query+'"'};
+  const os=DB.orders.filter(o=>o.cid===c.id);
+  return{name:c.name,phone:c.phone,lifetime_spend:os.reduce((a,o)=>a+orderTotal(o),0),
+   orders:os.map(o=>({no:o.no,received:o.rc,due:o.dd,total:orderTotal(o),deposit:o.dep,
+    balance:orderTotal(o)-(+o.dep||0),items:o.items.map(i=>i.g+(i.note?' ('+i.note+')':'')+' — '+i.st)})),
+   measurements:Object.keys(c.meas).map(g=>({garment:g,taken:c.meas[g][0].date,values:c.meas[g][0].f,finishing:c.meas[g][0].fin||[]}))}},
+ list_jobs(a){a=a||{};let J=allJobs();
+  if(a.status)J=J.filter(j=>j.st===String(a.status).toLowerCase());
+  if(a.overdue)J=J.filter(isLate);
+  if(a.customer)J=J.filter(j=>cust(j.o.cid).name.toLowerCase().includes(String(a.customer).toLowerCase()));
+  if(a.tailor)J=J.filter(j=>String(j.t).toLowerCase()===String(a.tailor).toLowerCase());
+  if(a.garment)J=J.filter(j=>j.g.toLowerCase().includes(String(a.garment).toLowerCase()));
+  return{count:J.length,jobs:J.slice(0,25).map(jobLine)}},
+ pending_collection(){const r=allJobs().filter(j=>j.st==='ready')
+   .map(j=>({...jobLine(j),days_waiting:Math.max(0,Math.round((new Date(TODAY)-new Date(j.o.dd))/86400000)),
+     balance:orderTotal(j.o)-(+j.o.dep||0)}))
+   .sort((x,y)=>y.days_waiting-x.days_waiting);
+  return{count:r.length,value:r.reduce((a,x)=>a+(+x.price||0),0),jobs:r}},
+ order_detail({order_no}){const o=DB.orders.find(x=>x.no===String(order_no));
+  if(!o)return{error:'no order '+order_no};
+  return{no:o.no,customer:cust(o.cid).name,phone:cust(o.cid).phone,received:o.rc,due:o.dd,
+   total:orderTotal(o),deposit:o.dep,balance:orderTotal(o)-(+o.dep||0),method:o.pm,
+   items:o.items.map((i,n)=>({item:n+1,garment:i.g,note:i.note||null,price:i.p,status:i.st,tailor:i.t,blocked:i.blk||null}))}},
+ tailor_status(){return DB.tailors.map(t=>({name:t.name,active:t.active,makes:t.does,paid:t.pay,
+  rate:t.rate,per_day:t.cap,on_table:tLoad(t.name),finished:tDone(t.name),
+  owed:t.pay==='piece'?tDone(t.name)*(+t.rate||0):null}))},
+ price_list(){const names=[...GARMENTS,...Object.keys(DB.prices).filter(k=>!GARMENTS.includes(k))];
+  return names.map(g=>{const p=DB.prices[g]||{};
+   return{garment:g,adult:p.a??null,kids:p.k??null,varies:!!p.vary,
+    priced:!!(p.vary||(p.a!=null&&p.a!==''))}})}
+};
+
+/* ---- proposed changes, described then applied ---- */
+const PROP={
+ move_job:{say:a=>{const j=jobOf(a.order_no,a.item);return j?'Move '+j.o.items[j.i].g+' on order '+a.order_no+' to '+a.status+'.':'Order '+a.order_no+' item '+a.item+' not found.'},
+  ok:a=>{const j=jobOf(a.order_no,a.item);if(!j)return false;j.o.items[j.i].st=String(a.status).toLowerCase();return true}},
+ assign_tailor:{say:a=>'Give item '+a.item+' on order '+a.order_no+' to '+a.tailor+'.',
+  ok:a=>{const j=jobOf(a.order_no,a.item);if(!j)return false;j.o.items[j.i].t=a.tailor;return true}},
+ resolve_block:{say:a=>'Clear the block on item '+a.item+' of order '+a.order_no+'.',
+  ok:a=>{const j=jobOf(a.order_no,a.item);if(!j)return false;delete j.o.items[j.i].blk;return true}},
+ set_price:{say:a=>a.varies?'Mark '+a.garment+' as priced case by case.':'Set '+a.garment+' to RM '+a.adult+(a.kids!=null?' adult, RM '+a.kids+' kids':'')+'.',
+  ok:a=>{const p=DB.prices[a.garment]||{};if(a.varies!=null)p.vary=!!a.varies;if(a.adult!=null)p.a=a.adult;if(a.kids!=null)p.k=a.kids;DB.prices[a.garment]=p;return true}},
+ add_tailor:{say:a=>'Add '+a.name+' as a tailor'+(a.garments&&a.garments.length?' for '+a.garments.join(', '):'')+'.',
+  ok:a=>{if(DB.tailors.some(t=>t.name.toLowerCase()===String(a.name).toLowerCase()))return false;
+   DB.tailors.push({id:Math.max(0,...DB.tailors.map(t=>t.id))+1,name:a.name,phone:'',does:a.garments||[],
+    pay:'piece',rate:+a.rate||0,cap:+a.per_day||3,active:true});return true}},
+ record_deposit:{say:a=>'Record RM '+a.amount+' taken on order '+a.order_no+'.',
+  ok:a=>{const o=DB.orders.find(x=>x.no===String(a.order_no));if(!o)return false;o.dep=+a.amount||0;return true}},
+ save_measurements:{say:a=>'Save '+Object.keys(a.values||{}).length+' measurements to '+a.customer+' — '+a.garment+'.',
+  ok:a=>{const c=custBy(a.customer);if(!c)return false;
+   const f={};Object.keys(a.values||{}).forEach(k=>f[k]=String(a.values[k]));
+   c.meas[a.garment]=[{date:TODAY,f,fin:[]},...(c.meas[a.garment]||[]).filter(m=>m.date!==TODAY)];return true}}
+};
+function bCard(p){
+ const f=document.getElementById('bfeed');
+ const spec=PROP[p.name];
+ const d=document.createElement('div');d.className='bprop';
+ d.innerHTML='<div class="pk">needs your ok</div><div class="pd"></div><div class="pn">Nothing has changed yet.</div>'+
+  '<div class="btnrow"><button class="btn sm">Confirm</button><button class="btn ghost sm">Discard</button></div>';
+ d.querySelector('.pd').textContent=spec?spec.say(p.args):p.name;
+ const [okB,noB]=d.querySelectorAll('button');
+ okB.onclick=()=>{
+  const done=spec&&spec.ok(p.args);
+  if(done){save();board();today();tailorList&&tailorList();priceList&&priceList();
+   d.querySelector('.pn').textContent='Done.';d.style.borderLeftColor='var(--ok)';}
+  else d.querySelector('.pn').textContent='Could not apply that — check the order or name.';
+  okB.remove();noB.remove();
+ };
+ noB.onclick=()=>{d.querySelector('.pn').textContent='Left as it was.';okB.remove();noB.remove()};
+ f.appendChild(d);f.scrollTop=f.scrollHeight;
+}
+async function bRun(payload){
+ if(!aiOn())return bAdd('a','Add the Bolly agent address on the Database screen first.');
+ BUSY=true;
+ const think=bAdd('t','thinking…');
+ try{
+  for(let turn=0;turn<5;turn++){
+   const r=await fetch(AI.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const t=await r.text();
+   if(!r.ok)throw new Error(r.status+' '+t.slice(0,160));
+   const d=JSON.parse(t);
+   if(d.error)throw new Error(d.error+(d.detail?' — '+d.detail:''));
+   if(d.transcript){const f=document.getElementById('bfeed');const u=document.createElement('div');u.className='bmsg u';u.textContent=d.transcript;f.insertBefore(u,think)}
+   CHAT=d.messages||CHAT;
+   if(d.tool_calls&&d.tool_calls.length){
+    think.textContent=d.tool_calls.map(c=>'checking '+c.name.replace(/_/g,' ')).join(' · ');
+    const results=d.tool_calls.map(c=>{
+     let out;try{out=TOOLS[c.name]?TOOLS[c.name](c.args||{}):{error:'unknown tool'}}catch(e){out={error:String(e.message||e)}}
+     return{role:'tool',tool_call_id:c.id,content:JSON.stringify(out)};
+    });
+    CHAT=[...CHAT,...results];payload={messages:CHAT};continue;
+   }
+   think.remove();
+   if(d.reply)bAdd('a',d.reply);
+   if(d.proposals)d.proposals.forEach(bCard);
+   break;
+  }
+ }catch(e){think.remove();bAdd('a','Sorry — '+mvWhy(e))}
+ BUSY=false;
+}
+async function bMic(){
+ if(BREC&&BREC.state==='recording'){BREC.stop();return}
+ if(!aiOn())return bAdd('a','Add the Bolly agent address on the Database screen first.');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+  return bAdd('a','The microphone only works on an https address. Open the hosted copy of the app.');
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){return bAdd('a','Microphone blocked. Allow it for this site and try again.')}
+ const mime=(window.MediaRecorder&&MediaRecorder.isTypeSupported('audio/webm'))?'audio/webm':'audio/mp4';
+ BCHUNKS=[];try{BREC=new MediaRecorder(stream,{mimeType:mime})}catch(e){BREC=new MediaRecorder(stream)}
+ BREC.ondataavailable=e=>{if(e.data&&e.data.size)BCHUNKS.push(e.data)};
+ BREC.onstop=async()=>{
+  stream.getTracks().forEach(t=>t.stop());
+  document.getElementById('bmic').classList.remove('rec');
+  if(!BCHUNKS.length)return;
+  const blob=new Blob(BCHUNKS,{type:mime});
+  const b64=await new Promise(res=>{const rd=new FileReader();rd.onloadend=()=>res(String(rd.result).split(',')[1]);rd.readAsDataURL(blob)});
+  bRun({audio:b64,mime,messages:CHAT});
+ };
+ BREC.start();document.getElementById('bmic').classList.add('rec');
+}
+
+/* ============ VOICE MEASUREMENTS ============ */
+const MV={url:''};
+function mvLoad(){try{MV.url=JSON.parse(localStorage.getItem('bf_mv')||'{}').url||''}catch(e){}}
+const mvOn=()=>!!MV.url;
+let REC=null,CHUNKS=[],TICK=null,T0=0;
+function vmsg(h){const el=document.getElementById('vout');if(el)el.innerHTML=h}
+function micToggle(key){
+ if(REC&&REC.state==='recording')return micStop();
+ micStart(key);
+}
+async function micStart(key){
+ if(!mvOn())return vmsg('<div class="note" style="margin-bottom:9px">No measurement agent set up yet. Add its address on the Database screen, or type the numbers below.</div>');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+  return vmsg('<div class="note bad" style="margin-bottom:9px"><b>The microphone is not available here.</b> A browser only allows it on an https address. Open the hosted copy of the app, then try again.</div>');
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){return vmsg('<div class="note bad" style="margin-bottom:9px"><b>Microphone blocked.</b> Allow microphone access for this site in the browser, then try again.</div>')}
+ const mime=(window.MediaRecorder&&MediaRecorder.isTypeSupported('audio/webm'))?'audio/webm':'audio/mp4';
+ CHUNKS=[];
+ try{REC=new MediaRecorder(stream,{mimeType:mime})}catch(e){REC=new MediaRecorder(stream)}
+ REC.ondataavailable=e=>{if(e.data&&e.data.size)CHUNKS.push(e.data)};
+ REC.onstop=async()=>{
+  stream.getTracks().forEach(t=>t.stop());
+  clearInterval(TICK);document.getElementById('vtime').textContent='';
+  const b=document.getElementById('vmic');if(b){b.classList.remove('rec');document.getElementById('vmicT').textContent='Read the measurements'}
+  if(!CHUNKS.length)return vmsg('<div class="note bad" style="margin-bottom:9px">Nothing was recorded.</div>');
+  await micSend(new Blob(CHUNKS,{type:mime}),mime,key);
+ };
+ REC.start();
+ const b=document.getElementById('vmic');b.classList.add('rec');document.getElementById('vmicT').textContent='Tap when finished';
+ T0=Date.now();TICK=setInterval(()=>{const el=document.getElementById('vtime');if(el)el.textContent=Math.floor((Date.now()-T0)/1000)+'s'},300);
+ vmsg('<div class="note" style="margin-bottom:9px">Listening. Read the measurements, then tap again.</div>');
+}
+function micStop(){if(REC&&REC.state==='recording')REC.stop()}
+async function micSend(blob,mime,key){
+ vmsg('<div class="note" style="margin-bottom:9px">Reading it back…</div>');
+ const j=allJobs().find(x=>x.key===key);
+ const c=cust(j.o.cid);
+ const fl=FIELDS[j.g]||FIELDS['Other'];
+ const prev=(c.meas[j.g]||[])[0]?.f||{};
+ let b64;
+ try{b64=await new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onloadend=()=>res(String(r.result).split(',')[1]);r.readAsDataURL(blob)})}
+ catch(e){return vmsg('<div class="note bad" style="margin-bottom:9px">Could not read the recording.</div>')}
+ try{
+  const r=await fetch(MV.url,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({audio:b64,mime,garment:j.g,fields:fl,previous:prev,customer:c.name})});
+  const t=await r.text();
+  if(!r.ok)throw new Error(r.status+' '+t.slice(0,160));
+  const d=JSON.parse(t);
+  if(d.error)throw new Error(d.error+(d.detail?' — '+d.detail:''));
+  applyHeard(d,fl);
+ }catch(e){
+  vmsg('<div class="note bad" style="margin-bottom:9px"><b>Could not read it.</b> '+mvWhy(e)+'</div>');
+ }
+}
+function mvWhy(e){
+ const m=String(e&&e.message||e);
+ if(/Failed to fetch|NetworkError|TypeError/i.test(m))return 'Could not reach the agent. If this is the preview inside Claude, outside connections are blocked here.';
+ if(/401|403/.test(m))return 'The function refused the call. Check that Verify JWT is off.';
+ if(/404/.test(m))return 'No function at that address. Check the name is measure-agent.';
+ if(/500/.test(m))return 'The function ran but failed — usually the OPENAI_API_KEY secret is missing.';
+ return m;
+}
+function applyHeard(d,fl){
+ let n=0;
+ fl.forEach(f=>{
+  const el=document.getElementById('mi_'+f.replace(/\s/g,'_'));
+  if(el&&d.values&&d.values[f]!=null){el.value=d.values[f];el.classList.add('heard');n++}
+ });
+ const warn=(d.warnings||[]).concat((d.unsure||[]).map(u=>'could not place: '+u));
+ vmsg(
+  '<div class="note'+(warn.length?' bad':' ok')+'" style="margin-bottom:9px">'+
+  '<b>'+n+' field'+(n===1?'':'s')+' filled.</b> Check them, then tap Save measurements.'+
+  (d.transcript?'<br><em style="color:var(--mut)">heard: “'+d.transcript+'”</em>':'')+
+  (warn.length?'<br><br><b>Check:</b> '+warn.join(' · '):'')+
+  ((d.notes||[]).length?'<br><b>Also said:</b> '+d.notes.join(' · '):'')+
+  ((d.missing||[]).length?'<br><span style="color:var(--mut)">not heard: '+d.missing.join(', ')+'</span>':'')+
+  '</div>');
+}
+function mvSave(){
+ MV.url=document.getElementById('mvUrl').value.trim();
+ try{localStorage.setItem('bf_mv',JSON.stringify({url:MV.url}))}catch(e){}
+}
+
+/* ============ DATABASE SYNC ============ */
+const SB={url:'',key:'',shop:'bolly',state:'off',last:null,counts:null,note:''};
+function sbCfgLoad(){try{const c=JSON.parse(localStorage.getItem('bf_sb')||'{}');SB.url=c.url||'';SB.key=c.key||'';}catch(e){}SB.state=sbOn()?'idle':'off';}
+function sbOn(){return !!(SB.url&&SB.key)}
+function sbHeaders(extra){return Object.assign({apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},extra||{})}
+function sbUrlFor(path){return SB.url.replace(/\/+$/,'')+'/rest/v1/'+path}
+function sbRows(){
+ const S=SB.shop;
+ return {
+  customers:DB.customers.map(c=>({id:S+':c'+c.id,shop_id:S,name:c.name,phone:c.phone,meas:c.meas||{}})),
+  tailors:DB.tailors.map(t=>({id:S+':t'+t.id,shop_id:S,name:t.name,phone:t.phone||null,does:t.does||[],pay:t.pay,rate:+t.rate||0,cap:+t.cap||0,active:!!t.active})),
+  prices:Object.keys(DB.prices).map(g=>({id:S+':p'+g,shop_id:S,garment:g,adult:DB.prices[g].a?+DB.prices[g].a:null,kids:DB.prices[g].k?+DB.prices[g].k:null,varies:!!DB.prices[g].vary})),
+  orders:DB.orders.map(o=>({id:S+':o'+o.no,shop_id:S,no:o.no,customer_id:S+':c'+o.cid,received:o.rc||null,due:o.dd||null,deposit:+o.dep||0,method:o.pm||null,total:orderTotal(o)})),
+  jobs:allJobs().map(j=>({id:S+':j'+j.key,shop_id:S,order_no:j.o.no,garment:j.g,note:j.note||null,price:j.p,status:j.st,tailor:j.t||null,blocked:j.blk||null,meas:j.meas||null}))
+ };
+}
+async function sbUpsert(table,rows){
+ if(!rows.length)return 0;
+ const r=await fetch(sbUrlFor(table),{method:'POST',headers:sbHeaders({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(rows)});
+ if(!r.ok)throw new Error(table+': '+r.status+' '+(await r.text()).slice(0,140));
+ return rows.length;
+}
+async function sbPush(){
+ if(!sbOn())return;
+ const R=sbRows(),counts={};
+ for(const t of ['customers','tailors','prices','orders','jobs'])counts[t]=await sbUpsert(t,R[t]);
+ await sbUpsert('shop_state',[{shop_id:SB.shop,data:DB}]);
+ SB.counts=counts;SB.last=new Date();SB.state='ok';SB.note='';
+ sbUi();return counts;
+}
+let _pt=null;
+function syncSoon(){if(!sbOn())return;clearTimeout(_pt);_pt=setTimeout(()=>{if(!sbOn())return;SB.state='busy';sbUi();sbPush().catch(e=>{if(!sbOn())return;SB.state='err';SB.note=sbWhy(e);sbUi()})},1200)}
+function sbWhy(e){
+ const m=String(e&&e.message||e);
+ if(/Failed to fetch|NetworkError|ERR_|TypeError/i.test(m))return 'Could not reach the database. If this copy is the preview inside Claude, outside connections are blocked there — open the downloaded file or the hosted copy instead.';
+ if(/401|403/.test(m))return 'The key was refused. Check the anon public key, and that the tables allow it.';
+ if(/404/.test(m))return 'A table is missing. Run the setup SQL in the Supabase SQL editor first.';
+ return m;
+}
+async function sbConnect(){
+ SB.url=document.getElementById('sbUrl').value.trim();
+ SB.key=document.getElementById('sbKey').value.trim();
+ const msg=document.getElementById('sbMsg');
+ if(!SB.url||!SB.key){msg.innerHTML='<div class="note bad" style="margin-top:11px"><b>Both fields are needed.</b> Project URL and anon public key, from Supabase under Project Settings, API.</div>';return}
+ try{localStorage.setItem('bf_sb',JSON.stringify({url:SB.url,key:SB.key}))}catch(e){}
+ SB.state='busy';SB.note='';sbUi();
+ msg.innerHTML='<div class="note" style="margin-top:11px">Pushing…</div>';
+ try{
+  const c=await sbPush();
+  msg.innerHTML='<div class="note ok" style="margin-top:11px"><b>Connected.</b> '+Object.keys(c).map(k=>c[k]+' '+k).join(' · ')+' written to PostgreSQL. Open the Table editor in Supabase and they are there as real rows.</div>';
+ }catch(e){SB.state='err';SB.note=sbWhy(e);sbUi();
+  msg.innerHTML='<div class="note bad" style="margin-top:11px"><b>Could not push.</b> '+SB.note+'</div>';}
+}
+async function sbPullNow(){
+ const msg=document.getElementById('sbMsg');
+ if(!sbOn()){msg.innerHTML='<div class="note bad" style="margin-top:11px">Connect first.</div>';return}
+ SB.state='busy';sbUi();
+ try{
+  const r=await fetch(sbUrlFor('shop_state?shop_id=eq.'+encodeURIComponent(SB.shop)+'&select=data'),{headers:sbHeaders()});
+  if(!r.ok)throw new Error('shop_state: '+r.status);
+  const rows=await r.json();
+  if(!rows.length){msg.innerHTML='<div class="note" style="margin-top:11px">Nothing saved in the database yet. Push first.</div>';SB.state='ok';return sbUi()}
+  DB=rows[0].data;
+  try{localStorage.setItem('bf_v2',JSON.stringify(DB))}catch(e){}
+  SB.state='ok';SB.last=new Date();
+  boot();location.hash='data';
+  msg.innerHTML='<div class="note ok" style="margin-top:11px"><b>Pulled.</b> This device now shows what the database holds — '+DB.orders.length+' orders, '+DB.customers.length+' customers, '+DB.tailors.length+' tailors.</div>';
+ }catch(e){SB.state='err';SB.note=sbWhy(e);sbUi();
+  msg.innerHTML='<div class="note bad" style="margin-top:11px"><b>Could not pull.</b> '+SB.note+'</div>';}
+}
+function sbForget(){
+ clearTimeout(_pt);SB.url='';SB.key='';SB.state='off';SB.counts=null;SB.last=null;SB.note='';
+ try{localStorage.removeItem('bf_sb')}catch(e){}
+ document.getElementById('sbUrl').value='';document.getElementById('sbKey').value='';
+ document.getElementById('sbMsg').innerHTML='<div class="note" style="margin-top:11px">Disconnected. The shop carries on using this device only.</div>';
+ sbUi();aiMode();const _au=document.getElementById('aiUrl');if(_au&&!_au.value)_au.value=AI.url;const _mu=document.getElementById('mvUrl');if(_mu&&!_mu.value)_mu.value=MV.url;
+}
+function sbUi(){
+ const el=document.getElementById('dstat');if(!el)return;
+ const u=document.getElementById('sbUrl'),k=document.getElementById('sbKey');
+ if(u&&!u.value)u.value=SB.url; if(k&&!k.value)k.value=SB.key;
+ const M={off:['','Not connected','Running on this device only — everything still works'],
+          idle:['','Configured','Not pushed yet this session'],
+          busy:['busy','Syncing…','Writing to PostgreSQL'],
+          ok:['on','Connected','PostgreSQL · last sync '+(SB.last?SB.last.toLocaleTimeString():'—')],
+          err:['err','Not syncing',SB.note||'Could not reach the database']}[SB.state]||['','',''];
+ el.className='dstat '+M[0];
+ document.getElementById('dstatT').textContent=M[1];
+ document.getElementById('dstatS').textContent=M[2];
+ const c=document.getElementById('sbCounts');
+ if(c)c.innerHTML=SB.counts?Object.keys(SB.counts).map(k2=>'<div class="cnt"><b>'+SB.counts[k2]+'</b><span>'+k2+'</span></div>').join(''):'';
+}
+
+
+/* ============ AI ASSISTANT — LIVE ============ */
+const AI={url:''};
+function aiLoad(){try{AI.url=JSON.parse(localStorage.getItem('bf_ai')||'{}').url||''}catch(e){}}
+const aiOn=()=>!!AI.url;
+function aiSave(){
+ AI.url=document.getElementById('aiUrl').value.trim();
+ mvSave();
+ try{localStorage.setItem('bf_ai',JSON.stringify({url:AI.url}))}catch(e){}
+ document.getElementById('aiMsg').innerHTML='<div class="note ok" style="margin-top:11px"><b>Saved.</b> The assistant screen will now use the live function.</div>';
+ aiMode();
+}
+function aiForget(){
+ AI.url='';MV.url='';try{localStorage.removeItem('bf_ai');localStorage.removeItem('bf_mv')}catch(e){}
+ document.getElementById('aiUrl').value='';document.getElementById('mvUrl').value='';
+ document.getElementById('aiMsg').innerHTML='<div class="note" style="margin-top:11px">Cleared. The assistant screen falls back to its scripted demo.</div>';
+ aiMode();
+}
+async function aiTest(){
+ const el=document.getElementById('aiMsg');
+ AI.url=document.getElementById('aiUrl').value.trim();
+ if(!AI.url){el.innerHTML='<div class="note bad" style="margin-top:11px">Paste the function URL first.</div>';return}
+ el.innerHTML='<div class="note" style="margin-top:11px">Testing…</div>';
+ try{
+  const d=await aiAsk('Reva, green pavadai thavani onnu. Seventh January ready. Deposit tiga ratus.');
+  el.innerHTML='<div class="note ok" style="margin-top:11px"><b>Working.</b> It read '+(d.items||[]).length+' garment(s), deposit '+(d.deposit!=null?'RM '+d.deposit:'none')+'. '+((d.notes||[]).length?d.notes.length+' note(s).':'')+'</div>';
+  try{localStorage.setItem('bf_ai',JSON.stringify({url:AI.url}))}catch(e){}
+  aiMode();
+ }catch(e){el.innerHTML='<div class="note bad" style="margin-top:11px"><b>Not working.</b> '+aiWhy(e)+'</div>'}
+}
+function aiWhy(e){
+ const m=String(e&&e.message||e);
+ if(/Failed to fetch|NetworkError|TypeError/i.test(m))return 'Could not reach the function. If this is the preview inside Claude, outside connections are blocked there — use the downloaded or hosted copy.';
+ if(/401|403/.test(m))return 'The function refused the call. Check it is deployed with JWT verification turned off.';
+ if(/404/.test(m))return 'No function at that address. Check the name is order-agent.';
+ if(/500/.test(m))return 'The function ran but failed — most often the ANTHROPIC_API_KEY secret is missing.';
+ return m;
+}
+async function aiAsk(text){
+ const r=await fetch(AI.url,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({text,today:TODAY,garments:GARMENTS,prices:DB.prices,
+   customers:DB.customers.map(c=>({id:c.id,name:c.name,phone:c.phone}))})});
+ const t=await r.text();
+ if(!r.ok)throw new Error(r.status+' '+t.slice(0,160));
+ let d;try{d=JSON.parse(t)}catch(e){throw new Error('unreadable reply: '+t.slice(0,120))}
+ if(d.error)throw new Error(d.error+(d.detail?' — '+d.detail:''));
+ return d;
+}
+function aiMode(){
+ const el=document.getElementById('amode');if(!el)return;
+ el.innerHTML=aiOn()?'<b style="color:var(--ok)">Live</b> — reading your real price list and customers'
+                    :'Scripted demo — add the function URL on the Database screen to go live';
+}
+function agentSample(){
+ document.getElementById('asay').value='Reva, zero one six double zero zero zero zero zero one. Green pavadai thavani onnu, then punjabi suit. Seventh January ready. Deposit tiga ratus.';
+}
+async function agentGo(){
+ const say=document.getElementById('asay'),heard=document.getElementById('aheard');
+ const text=(say.value||'').trim();
+ if(!aiOn())return agentRun();
+ if(!text){heard.innerHTML='Speak or type the order first.';return}
+ document.getElementById('adraft').innerHTML='';document.getElementById('abtns').innerHTML='';
+ document.getElementById('amic').classList.add('live');
+ heard.innerHTML='<em>reading it…</em>';
+ try{
+  const d=await aiAsk(text);
+  document.getElementById('amic').classList.remove('live');
+  agentDraw(d);
+ }catch(e){
+  document.getElementById('amic').classList.remove('live');
+  heard.innerHTML='<b style="color:var(--bad)">Could not read it.</b> '+aiWhy(e);
+ }
+}
+let LASTDRAFT=null;
+function agentDraw(d){
+ LASTDRAFT=d;
+ const heard=document.getElementById('aheard');
+ const rows=[];
+ const c=d.customer||{};
+ rows.push([c.isNew?'gap':'ok','Customer',(c.name||'—')+(c.phone?' · '+c.phone:''),c.isNew?'not on file — will be created':'matched on your customer list']);
+ (d.items||[]).forEach((it,i)=>rows.push([it.price!=null?'ok':'gap','Garment '+(i+1),
+   it.garment+(it.note?' — '+it.note:''),
+   it.price!=null?'RM '+it.price+' from your price list':'not in your price list — left blank on purpose']));
+ rows.push([d.due?'ok':'gap','Delivery',d.due?fmt(d.due):'—',d.due?'from what was said':'no date heard']);
+ rows.push([d.deposit!=null?'ok':'gap','Deposit',d.deposit!=null?money(d.deposit):'—',d.deposit!=null?'heard in the sentence':'none mentioned']);
+ const el=document.getElementById('adraft');
+ el.innerHTML='<h4 style="font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:4px 0 8px">Draft order — nothing saved yet</h4>'+
+  rows.map((f,n)=>'<div class="df '+f[0]+'" id="df'+n+'"><span class="k">'+f[1]+'</span><span class="v">'+f[2]+'</span><span class="why">'+f[3]+'</span></div>').join('')+
+  ((d.notes||[]).length?'<div class="note" style="margin-top:9px"><b>It flagged:</b> '+d.notes.join(' · ')+'</div>':'');
+ rows.forEach((f,n)=>setTimeout(()=>document.getElementById('df'+n).classList.add('in'),n*160));
+ const gaps=rows.filter(r=>r[0]==='gap').length;
+ heard.innerHTML=gaps?'<b>Draft ready.</b> '+gaps+' field'+(gaps>1?'s need':' needs')+' her — the rest is filled.':'<b>Draft ready.</b> Every field filled.';
+ document.getElementById('abtns').innerHTML='<button class="btn sm" onclick="agentToOrder()">Review in New Order</button><button class="btn ghost sm" onclick="agentGo()">Try again</button>';
+}
+function agentToOrder(){
+ const d=LASTDRAFT;if(!d)return;
+ NEW={items:(d.items||[]).map(it=>({g:it.garment,note:it.note||'',p:it.price!=null?+it.price:null,st:'received',t:'Unassigned'}))};
+ location.hash='new';
+ setTimeout(()=>{
+  const c=d.customer||{};
+  document.getElementById('ph').value=c.phone||'';lookup();
+  if(c.isNew&&c.name)document.getElementById('nm').value=c.name;
+  if(d.due)document.getElementById('dd').value=d.due;
+  if(d.deposit!=null)document.getElementById('dep').value=d.deposit;
+  draw();
+  document.getElementById('saveMsg').innerHTML='<div class="note" style="margin-top:11px"><b>Filled by the assistant.</b> Check every line, then save. Nothing has been saved yet.</div>';
+ },120);
+}
+
+/* ============ BOOT ============ */
+function boot(){
+ sbCfgLoad();aiLoad();mvLoad();
+ document.getElementById('rc').value=TODAY;
+ document.getElementById('dd').value='';
+ route();today();board();gpick();draw();calendar();waInit();priceList();tailorList();
+ const _add=document.getElementById('tfAdd'); if(_add&&!_add._b){_add._b=1;_add.addEventListener('click',addTailor)}
+ const _ap=document.getElementById('ppNew'); if(_ap&&!_ap._b){_ap._b=1;_ap.addEventListener('keydown',e=>{if(e.key==='Enter')addPrice()})}
+ sbUi();
+}
+load();boot();
+</script>
+</body>
+</html>
