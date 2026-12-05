@@ -1,2 +1,0 @@
-# Bolly-Fashion
-TrAI Project
